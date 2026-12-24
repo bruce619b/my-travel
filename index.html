@@ -25,7 +25,9 @@ dialog{color:var(--ink);background:var(--card);border:0;width:min(94%,480px);pad
 @media(min-width:1450px){.scene{width:1450px;right:calc(50% - 725px);mask-image:linear-gradient(to right,transparent,#000 12% 88%,transparent)}}
 @media(max-width:640px){.scene{width:100%;height:100%;right:0}.scene>path[stroke-dasharray],.scene>path[transform]{display:none}.hero .top h1{width:max-content}.top .cloud{background:#ffffffb8;border-radius:20px;padding:5px 10px;margin:5px 0 0 -3px;min-height:33px;font-size:.83rem;color:#16534d}.hero .top{padding-top:15px}.top .bar{align-items:start}.hero .scene{mask-image:linear-gradient(115deg,transparent 9%,#000 56%)}.top .icon{margin-top:3px}.toolbar .primary{font-size:.96rem}.bag .num{white-space:nowrap}}
 @media(max-width:379px){.toolbar .primary{font-size:.86rem;padding:8px}.toolbar .plain{font-size:.81rem}.toolbar .row{gap:1px}.toolbar .plain svg{display:none}.bag .num{font-size:.82rem}.group .item .check{font-size:.96rem}.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nasbar{padding:13px 16px;background:var(--card);border-radius:17px;border:1px solid var(--line);margin-bottom:8px}.nasbar strong{font-size:1rem}.nasbar button{white-space:nowrap;font-size:.94rem}.nasbar .sub{font-size:.86rem}#zipMsg{color:var(--t);font-weight:600}#zipMsg:empty{display:none}.photo img:not([src]){display:grid;place-content:center;font-size:.86rem;padding:10px}dialog form{grid-template-columns:minmax(0,1fr)}dialog a.btn{text-decoration:none}@media(max-width:400px){.nasbar{gap:6px;padding:11px}.nasbar button{font-size:.88rem;padding:8px}.nasbar .sub{font-size:.81rem}}
 </style></head>
+
 <body>
 <header class="hero">
 <svg class="scene" viewBox="0 0 1300 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -86,6 +88,7 @@ dialog{color:var(--ink);background:var(--card);border:0;width:min(94%,480px);pad
 <g transform="rotate(-24 54 68)"><rect x="37" y="55" width="33" height="26" rx="4" fill="#fff9e5" stroke-width="2"/><path d="M41 77 50 63 57 71 62 66 67 77Z" fill="#178e85" stroke="none"/><circle cx="60" cy="61" r="3" fill="#ff8530" stroke="none"/></g>
 <circle cx="85" cy="91" r="13" fill="#077e7c" stroke="#fff6df" stroke-width="3"/><path d="m77 91 4 2 7-9 1 5 5 2-5 2-3 6-2-6Z" fill="white" stroke="none"/>
 </g></svg></template>
+
 <script>
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], uid=()=>crypto.randomUUID(), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -144,9 +147,10 @@ let a=items.filter(x=>x.c===i);return '<section class="card group"><header><span
 (a.map(x=>'<div class="item">'+btn('tick',check(x)+'<span class="itemName">'+esc(x.name)+'</span>','','check '+(x.done?'checked':''),x.id)+(x.carry?'<span class="warn">'+I('alert',14)+'不可託運</span>':'')+btn('pack','','edit','icon',x.id,'編輯'+x.name)+'</div>').join('')||btn('quick','新增物品','plus','plain',i))+'</section>'}).join('')+
 '<div class="note">搭機提醒：行動電源與備用鋰電池請隨身攜帶，個別包裝避免短路。行動電源每人最多兩個，機上請勿使用或充電。出發前請確認航空公司規定。 <a href="https://www.evaair.com/zh-tw/fly-prepare/flying-with-eva/safety-and-health-care/inflight-safety/spare-lithium-batteries-notice/" target="_blank" rel="noopener">長榮航空說明</a></div></div>'}
 
+
 const img=(key,alt)=>'<img data-key="'+esc(key)+'" alt="'+esc(alt)+'">';
 function shopping(){
-let shop=current();return '<div class="scroller">'+s.stores.map(t=>{let n=t.items.filter(x=>!x.done).length;return btn('store',esc(t.name)+(n?'<b>'+n+'</b>':''),'store','pill '+(t===shop?'active':''),t.id)}).join('')+btn('shopEdit','新增店家','plus','pill add')+'</div>'+
+let shop=current();return '<div class="bar nasbar"><div class="grow"><strong>照片只存本機</strong><div class="sub">備份至 NAS 需手動上傳</div></div>'+btn('nas','NAS 相片備份','camera','secondary')+'</div><div class="scroller">'+s.stores.map(t=>{let n=t.items.filter(x=>!x.done).length;return btn('store',esc(t.name)+(n?'<b>'+n+'</b>':''),'store','pill '+(t===shop?'active':''),t.id)}).join('')+btn('shopEdit','新增店家','plus','pill add')+'</div>'+
 (!shop?'<div class="card empty">新增店家，開始記下想買的東西。</div>':'<div class="toolbar bar"><div class="row grow"><h2 class="grow" style="flex:0 1 auto">'+esc(shop.name)+'</h2>'+btn('shopEdit','','edit','icon',shop.id,'管理店家')+'</div>'+btn('product','新增商品','plus','primary')+'</div>'+
 [false,true].map(done=>{let list=shop.items.filter(x=>x.done===done);
 return '<h3 class="sec">'+(done?'已買':'尚未買')+' <small>（'+list.length+'）</small></h3>'+(list.length?'<div class="products">'+list.map(x=>'<article class="card product"><button class="photo" aria-label="'+(x.photo?'放大商品照片':'新增商品照片')+'" data-act="'+(x.photo?'zoom':'product')+'" data-id="'+esc(x.photo||x.id)+'">'+(x.photo?img(x.photo,x.name):I('camera',38))+(done?'<span class="stamp"><b>已購買</b></span>':'')+'</button><div class="desc"><h3>'+esc(x.name)+' <small>× '+x.qty+'</small></h3><div class="notes sub">'+esc(x.note)+'</div>'+btn(x.bill?'zoom':'product',x.bill?'查看收據':'補收據','bill','receipt',x.bill||x.id)+'<div class="bar">'+btn('buy',check(x)+(done?'已購買':'買到了'),'','check '+(done?'checked':''),x.id)+btn('product','','edit','icon',x.id,'編輯商品')+'</div></div></article>').join('')+'</div>':'<div class="card empty">'+I(done?'tick':'shop',32)+(done?'買到的商品會收在這裡':shop.items.length?'都買齊了！':'新增第一件想買的商品')+'</div>')}).join(''))}
@@ -187,12 +191,13 @@ async function compress(f){
 let image=new Image(),url=URL.createObjectURL(f);try{image.src=url;await image.decode();let scale=Math.min(1,1920/Math.max(image.width,image.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(image.width*scale));c.height=Math.max(1,Math.round(image.height*scale));let g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(image,0,0,c.width,c.height);let q=.9,data;do{data=c.toDataURL('image/jpeg',q);q-=.1}while(data.length>1170000&&q>.25);if(!data.startsWith('data:image/jpeg;base64,')||data.length>1300000)throw Error();return data}
 catch{throw Error('無法處理這張圖片，請改用 JPG、PNG 或較小的照片。')}finally{URL.revokeObjectURL(url)}}
 function editProduct(x){let items=current().items;
-modal(x?'編輯商品':'新增商品','<div class="two">'+upload('商品照片','photo',x?.photo)+upload('收據照片','bill',x?.bill)+'</div>'+nameField('商品名稱',x)+field('數量','qty',x?.qty||1,'number','required min="1" max="99999" inputmode="numeric"')+notes(x)+'<label class="row"><input type="checkbox" name="done" '+(x?.done?'checked':'')+'>已購買</label>',async d=>{
+modal(x?'編輯商品':'新增商品','<div class="two">'+upload('商品照片','photo',x?.photo)+upload('收據照片','bill',x?.bill)+'</div>'+nameField('商品名稱',x)+field('數量','qty',x?.qty||1,'number','required min="1" max="99999" inputmode="numeric"')+notes(x)+'<p class="sub">照片只存本機。請從購物清單匯出 ZIP，再上傳到 NAS。</p><label class="row"><input type="checkbox" name="done" '+(x?.done?'checked':'')+'>已購買</label>',async d=>{
 let v={name:d.name,qty:+d.qty,note:d.note,done:!!d.done};for(let key of ['photo','bill']){
 if(d[key].size){let id=uid(),data=await compress(d[key]);await write('pic:'+id,data);v[key]=id}else v[key]=d['rm'+key]?'':x?.[key]||''}
 if(!dlg.open||!items)return;if(x)Object.assign(x,v);else items.push({id:uid(),...v});save()
 },x?()=>{dlg.close();remove(items,x,'已刪除商品')}:null);
 $$('.upload input').forEach(e=>e.onchange=async()=>{if(!e.files.length)return;try{let src=await compress(e.files[0]);e.parentElement.querySelector('img')?.remove();let p=new Image();p.src=src;p.className='preview';p.style.pointerEvents='none';e.before(p);$('.err').textContent=''}catch(ex){e.value='';$('.err').textContent=ex.message}})}
+
 
 function editStop(x){let a=s.days[day],pos=x?a.indexOf(x):a.length,prev=a[pos-1],auto=prev?calc(a)[pos-1].start+prev.stay+prev.ride:540;
 modal(x?'編輯景點':'新增景點',nameField('景點名稱',x)+field('日期','date',dateAt(day),'date','required min="'+s.start+'" max="'+dateAt(s.days.length-1)+'"')+'<div class="two">'+field('抵達時間（選填）','time',x?.time||'','time')+field('停留分鐘','stay',x?.stay??60,'number','required min="0" max="1440" inputmode="numeric"')+'</div><div class="sub">時間留空會自動推算，目前預估 '+hh(auto)+'。</div>'+field('Google 地圖網址','url',x?.url,'url','placeholder="https://maps.app.goo.gl/…" maxlength="2000"')+notes(x),d=>{
@@ -231,6 +236,7 @@ case 'day':day=+id;render();break;
 case 'more':if(s.days.length>=365)return toast('單趟最多 365 天');s.days.push([]);day=s.days.length-1;save();break;
 case 'stop':editStop(stop);break;
 case 'ride':modal('設定交通時間',field('前往下一站的分鐘數','ride',stop.ride,'number','min="0" max="1440" required inputmode="numeric"'),d=>{stop.ride=+d.ride;save()});break;
+case 'nas':nasDialog();break;
 case 'cloud':cloudDialog();break;
 case 'sync':dlg.close();sync();break;
 case 'disconnect':disconnect();break;
@@ -246,7 +252,7 @@ function oper(k,v,mode){return new Promise((ok,no)=>{let t=db.transaction('data'
 const read=k=>oper(k),write=(k,v)=>oper(k,v,true);
 let diskError=false,syncTimer;
 function statusBar(){
-$('#cloud').innerHTML=I('cloud',18)+(diskError?'本機儲存失敗':busy?'同步中…':err?'同步異常，點此處理':session?(dirty?'等待同步':'已同步 GitHub'):activeKey!=='local'?'重新連接 GitHub':'本機儲存 · 連接雲端')}
+$('#cloud').innerHTML=I('cloud',18)+(diskError?'本機儲存失敗':busy?'同步中…':err?'同步異常，點此處理':session?(dirty?'等待同步':'清單已同步 GitHub'):activeKey!=='local'?'重新連接 GitHub':'本機儲存 · 連接雲端')}
 function record(){return {data:s,rev,dirty}}
 async function persist(){try{await write(activeKey,record());diskError=false}catch{diskError=true;toast('無法儲存，請保留網頁並匯出備份')}statusBar()}
 function save(){changed++;dirty=true;persist();render();clearTimeout(syncTimer);if(session)syncTimer=setTimeout(sync,650)}
@@ -254,17 +260,15 @@ function validate(data){
 const id=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v),str=v=>typeof v==='string',base=x=>id(x.id)&&str(x.name),int=v=>Number.isInteger(v)&&v>=0;
 if(data?.v!==1||!/^\d{4}-\d\d-\d\d$/.test(data.start)||!Number.isFinite(Date.parse(data.start))||!Array.isArray(data.pack)||!data.pack.every(x=>base(x)&&[0,1].includes(x.b)&&int(x.c)&&x.c<5)||!Array.isArray(data.stores)||!data.stores.every(t=>base(t)&&Array.isArray(t.items)&&t.items.every(x=>base(x)&&int(x.qty)&&(!x.photo||id(x.photo))&&(!x.bill||id(x.bill))))||!Array.isArray(data.days)||!data.days.length||data.days.length>365||!data.days.every(a=>Array.isArray(a)&&a.every(x=>base(x)&&int(x.stay)&&int(x.ride)&&str(x.time)&&(!x.time||/^\d\d:\d\d$/.test(x.time)))))throw Error('資料格式不符，已保留原本內容');return data}
 function keys(d){return [...new Set(d.stores.flatMap(t=>t.items.flatMap(x=>[x.photo,x.bill])).filter(Boolean))]}
-async function hydrate(el){try{let data=await picture(el.dataset.key);if(!/^data:image\/jpeg;base64,/.test(data))throw Error();el.src=data;el.classList.add('preview');if(el.closest('.zoom'))el.style.objectFit='contain'}catch{el.alt='照片未載入，請檢查連線'}}
-const fetching=new Map();
-async function picture(id){
-let saved=await read('pic:'+id);if(saved)return saved;if(!session)throw Error('請連接 GitHub 後再讀取照片');
-if(!fetching.has(id))fetching.set(id,(async()=>{try{let f=await api('/contents/photos/'+id+'.jpg');let url='data:image/jpeg;base64,'+f.content.replace(/\s/g,'');await write('pic:'+id,url);return url}finally{fetching.delete(id)}})());return fetching.get(id)}
+async function hydrate(el){try{let data=await picture(el.dataset.key);if(!/^data:image\/jpeg;base64,/.test(data))throw Error();el.src=data;el.classList.add('preview');if(el.closest('.zoom'))el.style.objectFit='contain'}catch{el.alt='請從 NAS 匯入相片';if(el.closest('.zoom'))el.replaceWith(Object.assign(document.createElement('p'),{textContent:'這張照片不在本機，請到購物清單的「NAS 相片備份」匯入原始 ZIP。'}))}}
+async function picture(id){let url=await read('pic:'+id);if(!url)throw Error('此裝置缺少照片，請先從 NAS 匯入相片 ZIP。');return url}
 async function exportFile(){try{let copy=structuredClone(s),pics={};for(let id of keys(copy))pics[id]=await picture(id);
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({data:copy,pics})],{type:'application/json'}));a.download='my-travel-'+iso(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch(ex){$('.err').textContent='備份未完成。'+ex.message}}
 
+
 const encodeData=s=>btoa(Array.from(new TextEncoder().encode(s),n=>String.fromCharCode(n)).join('')),decodeData=b=>new TextDecoder().decode(Uint8Array.from(atob(b),v=>v.charCodeAt(0)));
 async function api(path='',body,optional=false,auth=session){
-if(!auth)throw Error('請先重新連接 GitHub。');
+if(body&&path!=='/contents/trip.json')throw Error('僅允許同步清單');if(!auth)throw Error('請先重新連接 GitHub。');
 if(!/^[a-z0-9-]+$/i.test(auth.owner))throw Error('請確認 GitHub 帳號名稱。');
 let resp;
 try{resp=await fetch('https://api.github.com/repos/'+auth.owner+'/my-travel-data'+path,{method:body?'PUT':'GET',headers:{Authorization:'Bearer '+auth.token,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)})}catch{throw Error('目前連不到 GitHub，請檢查網路後重試。')}
@@ -273,22 +277,22 @@ if(!resp.ok)throw Error(({401:'權杖無效或已過期，請重新連接。',40
 return resp.json()}
 async function privateOnly(auth=session){let info=await api('',null,false,auth);if(info.private!==true||info.visibility!=='private')throw Error('為保護隱私，僅能使用 Private 私人儲存庫。');if(info.archived||info.disabled)throw Error('這個儲存庫已停用或封存。')}
 async function remote(auth=session){let f=await api('/contents/trip.json',null,true,auth);if(!f)return null;if(!f.content)throw Error('無法讀取資料檔，請先檢查雲端版本。');return {data:validate(JSON.parse(decodeData(f.content))),rev:f.sha,dirty:false}}
+function cloudCopy(data){
+validate(data);
+const take=(x,fields)=>Object.fromEntries(fields.split(' ').map(k=>[k,x[k]]));
+let d={v:1,start:data.start,pack:data.pack.map(x=>take(x,'id b c name carry done')),days:data.days.map(a=>a.map(x=>take(x,'id name note time stay ride url'))),stores:data.stores.map(t=>({id:t.id,name:t.name,items:t.items.map(x=>take(x,'id name qty note done photo bill'))}))};
+if(/data:image\//i.test(JSON.stringify(d)))throw Error('清單內含圖片資料，已停止同步。');return d}
 async function sync(){
 if(!session||busy||lock)return;clearTimeout(syncTimer);
 if(!dirty)return refresh();
 busy=true;err='';statusBar();let marker=changed,copy=structuredClone(s);
 try{
-await privateOnly();let json=encodeData(JSON.stringify(copy));if(json.length>1300000)throw Error('清單超過容量，請匯出備份後精簡。');
-for(let id of keys(copy)){
-let key=activeKey+':sent:'+id;if(await read(key))continue;
-let path='/contents/photos/'+id+'.jpg',existing=await api(path,null,true);
-if(!existing){let data=await picture(id);await api(path,{message:'新增旅行照片',content:data.split(',')[1]})}
-await write(key,true)}
+await privateOnly();let json=encodeData(JSON.stringify(cloudCopy(copy)));if(json.length>1300000)throw Error('清單超過容量，請匯出備份後精簡。');
 let r=await api('/contents/trip.json',{message:'更新旅行資料',content:json,...(rev?{sha:rev}:{})});
 rev=r.content.sha;dirty=marker!==changed;await persist()
 }catch(ex){err=ex.message;toast(err)}finally{busy=false;statusBar();if(!err&&dirty)setTimeout(sync,400)}
 }
-async function adopt(data){s=data.data;rev=data.rev;dirty=data.dirty;day=Math.min(day,s.days.length-1);storeID=current()?.id;undo=null;$('#toast').textContent='';err='';for(let id of keys(s))if(!dirty)await write(activeKey+':sent:'+id,true);await persist();render()}
+async function adopt(data){s=data.data;rev=data.rev;dirty=data.dirty;day=Math.min(day,s.days.length-1);storeID=current()?.id;undo=null;$('#toast').textContent='';err='';await persist();render()}
 async function refresh(force=false){
 if(force&&busy)throw Error('同步尚未完成，請稍後再試。');if(!session||busy||(!force&&(dirty||dlg.open||drag)))return;
 let marker=changed;busy=true;statusBar();
@@ -310,16 +314,88 @@ await adopt(target);if(dirty)setTimeout(sync,50);else toast('已載入 GitHub �
 async function disconnect(){if(busy)return;session=null;try{sessionStorage.removeItem('tripAuth')}catch{}activeKey='local';await write('last','local');await adopt(await read('local')||{data:initial(),rev:'',dirty:false});dlg.close();toast('已切回本機清單，雲端資料仍保留')}
 function cloudDialog(){
 let owner=activeKey.startsWith('git:')?activeKey.slice(4):location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
-let tools='<div class="two">'+btn('export','匯出含照片備份','','secondary')+btn('import','匯入備份','','secondary')+'</div><input hidden style="display:none" type="file" id="restoreFile" accept=".json">';
-let intro='<p class="sub">清單、行程與照片會記在這台裝置。連接後，開啟網頁或切回前景時會檢查雲端版本。換裝置時請重新連接同一帳號。</p>';
+let tools=btn('nas','NAS 相片備份與還原','camera','secondary')+'<div class="two">'+btn('export','匯出完整備份','','secondary')+btn('import','還原完整備份','','secondary')+'</div><input hidden style="display:none" type="file" id="restoreFile" accept=".json">';
+let intro='<p class="sub">GitHub 只同步清單、行程與照片編號。相片存在你的裝置。換裝置時請先連接 GitHub，再從 NAS 匯入相片 ZIP。</p>';
 let help='<details '+(!session?'open':'')+'><summary>GitHub 同步設定</summary><ol class="sub"><li>在 GitHub 確認 <b>my-travel-data</b> 已設為 Private。若已有此儲存庫，不必再建立。</li><li>建立 <a href="https://github.com/settings/personal-access-tokens/new?name=My%20Travel&contents=write" target="_blank" rel="noopener">Fine-grained token</a>，在 Only select repositories 只選 my-travel-data，將 Contents 設為 Read and write。</li><li>在下方輸入帳號和權杖。權杖只供此分頁使用，關閉後請重新連接。請勿把權杖傳給他人或貼進程式碼。</li></ol></details>';
-let info='<p class="sub">已有雲端資料時會優先載入，原本的本機清單分開保留。照片會壓縮為 JPG，移除後 GitHub 儲存庫與歷史紀錄仍可能留存圖片。本機會保留快取，請使用私人裝置。</p>';
+let info='<p class="sub">連接後優先載入雲端清單，未連接時建立的本機清單會分開保留。清除瀏覽器資料可能會失去尚未備份的照片。舊版已上傳的照片不會自動刪除。</p>';
 let account=activeKey!=='local'?'<div class="note">'+esc(owner)+'/my-travel-data<br>'+(busy?'同步中…':dirty?'有尚未同步的變更':session?'已連接':'請重新輸入權杖以繼續同步')+'</div>':'';
 modal('資料與雲端同步',account+(err?'<p class="errText">'+esc(err)+'</p>':'')+(session?'<div class="two">'+btn('sync','立即同步','cloud','secondary')+btn('pull','載入雲端版本','','secondary')+'</div>'+btn('restore','還原本機衝突備份','','plain'):'')+intro+
-(!session||err?help+field('GitHub 帳號','owner',owner,'text','required autocomplete="username" placeholder="GitHub username"')+field('私人儲存庫權杖','token','','password','required autocomplete="off" placeholder="github_pat_…"')+'<label class="row"><input type="checkbox" name="allow">首次連接時，若雲端尚無資料，允許上傳目前的清單與照片</label>':'')+
+(!session||err?help+field('GitHub 帳號','owner',owner,'text','required autocomplete="username" placeholder="GitHub username"')+field('私人儲存庫權杖','token','','password','required autocomplete="off" placeholder="github_pat_…"')+'<label class="row"><input type="checkbox" name="allow">雲端尚無資料時，允許上傳目前清單（不含照片）</label>':'')+
 info+tools+(activeKey!=='local'?btn('disconnect','中斷連接並切回本機清單','','plain'):''),!session||err?connect:null,null,'連接 GitHub');
 $('#restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let archive=JSON.parse(await f.text()),d=validate(archive.data);for(let k of keys(d))if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(archive.pics?.[k]))throw Error();
 sure('匯入備份','將取代目前的清單、照片與行程。已連接 GitHub 時也會同步更新。',async()=>{let lookup={};for(let id of keys(d)){lookup[id]=uid();await write('pic:'+lookup[id],archive.pics[id])}for(let t of d.stores)for(let x of t.items)for(let k of ['photo','bill'])if(x[k])x[k]=lookup[x[k]];s=d;day=0;storeID=null;save()},'匯入')}catch{$('.err').textContent='備份格式錯誤或缺少照片，沒有匯入。'}}}
+// Photo files stay on this device until exported to a file chosen by the user.
+const crcTable=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);return n>>>0});
+function crc32(bytes){let x=0xffffffff;for(const n of bytes)x=crcTable[(x^n)&255]^(x>>>8);return (x^0xffffffff)>>>0}
+const u16=n=>[n&255,(n>>>8)&255],u32=n=>[...u16(n),...u16(n>>>16)];
+const photoPrefix='data:image/jpeg;base64,';
+function photoNames(data){
+const safe=str=>Array.from(str.replace(/[^\p{L}\p{N}_-]/gu,'_')).slice(0,20).join('')||'item';
+let files=new Map;
+for(const store of data.stores)for(const item of store.items)for(const tag of ['photo','bill']){
+let id=item[tag];if(!id||files.has(id))continue;
+files.set(id,(tag==='photo'?'商品照片/':'收據/')+safe(store.name)+'_'+safe(item.name)+'_'+id+'.jpg')
+}return files}
+function validJpg(b){return b.length>=5&&b[0]===255&&b[1]===216&&b[2]===255&&b[b.length-2]===255&&b[b.length-1]===217}
+function readBytes(uri){if(!uri.startsWith(photoPrefix))throw Error('相片格式錯誤');let bytes=Uint8Array.from(atob(uri.slice(photoPrefix.length)),x=>x.charCodeAt(0));if(!validJpg(bytes))throw Error('發現損壞的相片，請重新選取。');return bytes}
+function asData(b){let parts=[];for(let i=0;i<b.length;i+=24576)parts.push(btoa(String.fromCharCode(...b.subarray(i,i+24576))));return photoPrefix+parts.join('')}
+async function makeZip(files,progress){
+let parts=[],directory=[],size=0,count=0,skipped=0,dirSize=0;
+let now=new Date(),date=(now.getFullYear()-1980)*512+(now.getMonth()+1)*32+now.getDate(),time=now.getHours()*2048+now.getMinutes()*32+(now.getSeconds()>>1);
+for(let [id,path] of files){
+let photo=await read('pic:'+id);if(!photo){skipped++;continue}
+let b=readBytes(photo),name=new TextEncoder().encode(path),common=[...u16(20),...u16(2048),...u16(0),...u16(time),...u16(date),...u32(crc32(b)),...u32(b.length),...u32(b.length),...u16(name.length),0,0];
+let head=Uint8Array.from([...u32(0x04034b50),...common,...name]);
+let entry=Uint8Array.from([...u32(0x02014b50),...u16(20),...common,0,0,0,0,0,0,0,0,0,0,...u32(size),...name]);
+parts.push(head,new Blob([b]));directory.push(entry);size+=head.length+b.length;dirSize+=entry.length;count++;if(size+dirSize>=0xffffffff||count>=65535)throw Error('照片總量超過單一 ZIP 容量。');progress(count)
+}
+if(!count)throw Error('這台裝置尚無可匯出的照片。');
+let end=Uint8Array.from([...u32(0x06054b50),0,0,0,0,...u16(count),...u16(count),...u32(dirSize),...u32(size),0,0]);
+return {file:new Blob([...parts,...directory,end],{type:'application/zip'}),count,skipped}}
+async function unpack(file,allowed,progress){
+const bad=()=>{throw Error('請選擇從「我的旅行」直接匯出的完整 ZIP 檔，無須解壓縮。')};
+const bytes=async(offset,len)=>{if(offset<0||offset+len>file.size)bad();return new Uint8Array(await file.slice(offset,offset+len).arrayBuffer())};
+let tail=new DataView((await bytes(file.size-22,22)).buffer);
+if(tail.getUint32(0,true)!==0x06054b50||tail.getUint16(20,true)!==0)bad();
+let end=tail.getUint32(16,true),total=tail.getUint16(10,true);
+if(end+tail.getUint32(12,true)!==file.size-22||!total||total>20000)bad();
+let offset=0,seen=new Set(),restored=0,kept=0,other=0,conflicts=0,entries=[];
+for(let i=0;i<total;i++){
+let v=new DataView((await bytes(offset,30)).buffer);
+if(v.getUint32(0,true)!==0x04034b50||v.getUint16(6,true)!==2048||v.getUint16(8,true)!==0)bad();
+let len=v.getUint32(18,true),n=v.getUint16(26,true);
+if(len>1100000||v.getUint32(22,true)!==len||n>512||v.getUint16(28,true)!==0)bad();
+let name=new TextDecoder().decode(await bytes(offset+30,n)),id=name.match(/_([a-f0-9-]{36})\.jpg$/)?.[1];
+if(!id||seen.has(id))bad();seen.add(id);offset+=30+n;if(offset+len>end)bad();
+if(allowed.has(id)){
+let b=await bytes(offset,len);if(!validJpg(b)||crc32(b)!==v.getUint32(14,true))bad();entries.push([id,offset,len])}else other++;
+offset+=len;progress('檢查 '+(i+1)+' / '+total)}
+if(offset!==end)bad();
+for(let [id,at,n] of entries){let url=asData(await bytes(at,n)),old=await read('pic:'+id);if(old){old===url?kept++:conflicts++}else{await write('pic:'+id,url);restored++}progress('還原 '+restored+' 張')}
+return {restored,kept,other,conflicts}}
+function nasDialog(){
+const files=photoNames(s);let prior='';try{prior=localStorage.getItem('travel-zip:'+activeKey)||''}catch{}
+modal('NAS 相片備份','<div class="note" id="stat">正在檢查本機照片…</div><p>GitHub 只同步清單、行程與照片編號。商品照和收據保存在此裝置，請自行傳到 NAS。</p><h3>1　下載照片</h3>'+btn('zip','匯出相片 ZIP','camera','primary')+'<div id="lastZip" class="sub">'+esc(prior)+'</div><h3>2　上傳到 NAS</h3><p class="sub">開啟 QuickConnect，登入 DSM，在 File Station 的私人資料夾上傳剛下載的 ZIP。確認看得到檔案後，才算備份完成。建議保留原始 ZIP。</p><a class="btn secondary" href="https://quickconnect.to/" target="_blank" rel="noopener noreferrer">開啟 QuickConnect</a><h3>換裝置時</h3><p class="sub">先連接同一份 GitHub 清單，再從 NAS 下載 ZIP，點下方匯入。只會補上符合照片編號的圖片，保留現有照片與清單。</p>'+btn('unzip','匯入相片 ZIP','bag','secondary')+'<input hidden id="photoFile" type="file" accept=".zip,application/zip" style="display:none"><p class="sub">ZIP 內含 JPG 與商品名稱，未加密。請勿分享公開連結。不同裝置的相片可分批匯出及匯入。</p><p role="status" id="zipMsg"></p>');
+let stat=$('#stat'),result=$('#zipMsg'),upload=$('#photoFile'),zip=dlg.querySelector('[data-act=zip]'),unzip=dlg.querySelector('[data-act=unzip]');
+function message(str){result.textContent=str;stat.textContent=str}
+async function counts(){
+let count=0;for(let id of files.keys())if(await read('pic:'+id))count++;
+stat.textContent='清單共 '+files.size+' 張 · 本機有 '+count+' 張'+(count<files.size?' · 待匯入 '+(files.size-count)+' 張':'');
+zip.disabled=!count;unzip.disabled=!files.size}
+async function wrap(fn){if(lock)return;lock=true;zip.disabled=unzip.disabled=true;try{await fn()}catch(ex){message(ex.message||'檔案處理失敗，請再試一次。')}finally{lock=false;await counts().catch(()=>{stat.textContent='裝置無法讀取照片'})}}
+zip.onclick=()=>wrap(async()=>{
+let {file,count,skipped}=await makeZip(files,n=>message('整理 '+n+' 張照片…'));
+let d=new Date(),stamp=iso(d)+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()),a=document.createElement('a');
+a.download='Travel-Photos-'+stamp+'.zip';a.href=URL.createObjectURL(file);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),90000);
+let last='上次產生 ZIP：'+d.toLocaleString('zh-TW')+'，共 '+count+' 張。未確認上傳。';$('#lastZip').textContent=last;try{localStorage.setItem('travel-zip:'+activeKey,last)}catch{}
+message('已產生 '+count+' 張照片的 ZIP。'+(skipped?'另有 '+skipped+' 張不在本機，未包含。':'')+'請上傳到 NAS。');$('#lastZip').scrollIntoView({block:'nearest'})});
+unzip.onclick=()=>upload.click();upload.onchange=()=>wrap(async()=>{
+let f=upload.files[0];upload.value='';if(!f)return;
+let {restored,kept,other,conflicts}=await unpack(f,new Set(files.keys()),message);
+message('已補回 '+restored+' 張，已有 '+kept+' 張。'+(other?'另有 '+other+' 張與此清單不符，已略過。':'')+(conflicts?'有 '+conflicts+' 張編號衝突，保留原圖。':''));render();result.scrollIntoView({block:'nearest'})});
+counts().catch(()=>{stat.textContent='讀不到此裝置的相片資料。'})}
+
+
 async function start(){
 let m;try{m=localStorage.getItem('travel-mode')}catch{}setTheme(m?m==='dark':matchMedia('(prefers-color-scheme:dark)').matches);
 try{db=await openDB();activeKey=await read('last')||'local';let cache=await read(activeKey);
