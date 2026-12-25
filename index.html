@@ -14,7 +14,7 @@ nav{display:flex;gap:5px;padding:6px;border-radius:20px;background:var(--card);b
 .bags,.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.bag{position:relative;display:flex;gap:14px;align-items:center;justify-content:center;border:1.5px solid var(--line);background:var(--card);border-radius:22px;padding:18px 24px;text-align:left;box-shadow:var(--shadow)}.bag.active{background:var(--soft);border-color:var(--on);box-shadow:inset 0 0 0 1px var(--on)}.bag .art{width:34%;max-width:126px}.bag .name{font-size:1.25rem;font-weight:780}.bag .info{flex:1;min-width:0}.bag .num{font-weight:500;color:var(--sub);margin:6px 0 10px;font-size:.96rem}.bag strong{font-size:1.24rem;color:var(--t)}.track{display:block;height:8px;background:color-mix(in srgb,var(--sub) 17%,transparent);border-radius:10px;overflow:hidden}.track i{display:block;height:100%;background:var(--on);border-radius:10px}.sel{position:absolute;top:13px;right:14px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#009183;color:white}
 .toolbar{margin:23px 0 13px;flex-wrap:wrap;gap:5px}.primary{background:var(--orange);color:#412905;box-shadow:0 2px 5px #c8831426;padding:10px 17px}.secondary{background:var(--soft);color:var(--t)}.danger{color:var(--bad)}.card{border-radius:20px;background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}.pad{padding:18px}.group{padding:0 20px}.group header{height:63px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line)}.tag{border-radius:11px;display:grid;place-items:center;width:36px;height:36px;color:#007d70;background:#dcf5ed}.tag.c1{color:#276d9f;background:#e4f2ff}.tag.c2{color:#c55860;background:#ffe5e7}.tag.c3{color:#745bb2;background:#f0ebff}.tag.c4{color:#ad650a;background:#ffeed3}.fraction{margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums;font-weight:600;font-size:.94rem}.item{display:flex;align-items:center;gap:5px;min-height:55px}.item+.item{border-top:1px solid var(--line)}.item .icon{margin-right:-9px}.check{flex:1;text-align:left;justify-content:flex-start;gap:13px;padding:10px 4px;min-height:54px;font-weight:500;min-width:0;overflow-wrap:anywhere}.box{display:grid;place-items:center;width:24px;height:24px;flex:none;border:2px solid #a5bfbb;border-radius:8px}.checked .box{background:#008e7d;border-color:#008e7d;color:white}.checked .itemName{text-decoration:line-through;color:var(--sub)}.warn{display:inline-flex;gap:4px;align-items:center;color:var(--warn);background:var(--warm);border-radius:8px;font-size:.82rem;padding:4px 8px;white-space:nowrap;font-weight:650}.note{background:var(--soft);padding:14px;border-radius:14px;font-size:.92rem}
 .scroller{display:flex;align-items:stretch;gap:12px;overflow:auto;padding:11px 6px 10px 0;scrollbar-width:thin}.pill{flex:none;background:var(--card);border:1px solid var(--line);position:relative;min-width:94px;min-height:52px;padding:10px 18px}.pill b{position:absolute;top:-9px;right:-6px;background:#db3e49;color:white;border:2px solid var(--bg);border-radius:20px;min-width:24px;padding:1px 5px;font-size:.85rem}.pill.day{display:grid;gap:0;min-width:90px}.day span{font-size:.87rem;font-weight:450}.add{border:1.5px dashed var(--t);color:var(--t);background:transparent}.sec{margin:21px 0 12px}.empty{text-align:center;color:var(--sub);padding:28px 12px}.empty svg{margin:0 auto 9px;color:var(--t)}.empty button{margin-top:14px}
-.stop{padding:14px 12px;gap:9px;position:relative}.grip{touch-action:none;cursor:grab;width:32px}.moving{opacity:.45}.over{outline:3px solid var(--on)}.between{display:flex;align-items:center;gap:12px;padding:6px 0 6px 20px;margin-left:27px;border-left:2px dashed var(--on);font-size:.9rem}.between button{padding:6px;color:var(--sub)}.time{font-weight:750;color:var(--t);font-variant-numeric:tabular-nums}.stop a{text-decoration:none}.notes{white-space:pre-wrap;overflow-wrap:anywhere}.stop .sub{margin-top:4px}
+.stop{padding:14px 12px;gap:9px;position:relative}.between{display:flex;align-items:center;gap:12px;padding:6px 0 6px 20px;margin-left:27px;border-left:2px dashed var(--on);font-size:.9rem}.between button{padding:6px;color:var(--sub)}.time{font-weight:750;color:var(--t);font-variant-numeric:tabular-nums}.stop a{text-decoration:none}.notes{white-space:pre-wrap;overflow-wrap:anywhere}.stop .sub{margin-top:4px}
 dialog{color:var(--ink);background:var(--card);border:0;width:min(94%,480px);padding:0;border-radius:23px;max-height:90dvh;overscroll-behavior:contain}dialog::backdrop{background:#001e26a3;backdrop-filter:blur(3px)}body:has(dialog[open]){overflow:hidden}form{padding:14px 22px 22px;display:grid;gap:15px}form .bar>.icon{margin-right:-8px}form label{display:grid;gap:6px;min-width:0;font-size:.93rem;font-weight:650}input,textarea,select{display:block;width:100%;min-width:0;max-width:100%;font-size:1rem;font-weight:450;min-height:47px;background:var(--bg);padding:10px;border:1px solid var(--line);border-radius:11px}textarea{resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid var(--on)}input[type=checkbox]{width:22px;min-height:22px;margin:0;accent-color:#008a80}.actions{display:flex;justify-content:flex-end;gap:8px}.actions .danger{margin-right:auto}#toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#143d42;color:white;border-radius:15px;z-index:9;box-shadow:0 4px 18px #05222826;max-width:92%;width:max-content;padding:12px 18px}#toast:empty{display:none}#toast button{color:#ffca70;margin:-8px 0 -8px 12px}.err{color:var(--bad);font-size:.95rem}.err:empty{display:none}
 @media(max-width:640px){.wrap{width:92%}nav{margin:-30px auto 16px;border-radius:17px;padding:5px;gap:3px}nav button{gap:5px;min-height:46px;font-size:.97rem}.bags,.two{gap:10px}.bag{display:block;padding:9px 14px 15px;text-align:center;border-radius:18px}.bag .art{width:88px;height:84px;margin:auto}.bag .name{font-size:1.08rem}.bag .num{font-size:.88rem;margin:1px 0 7px}.bag strong{font-size:1.05rem}.sel{top:9px;right:9px;width:20px;height:20px}.track{height:6px}.group{padding:0 14px}.group header{height:57px;gap:9px}.toolbar{margin:17px 0 11px}.toolbar h2{font-size:1.07rem}.toolbar .row{gap:3px}.primary{padding:9px 12px}.plain{font-size:.88rem;padding:6px}.stop{padding:13px 8px;gap:6px}.stop .icon{width:32px}.check{gap:10px}.warn{font-size:.76rem;padding:4px 6px}.card{border-radius:17px}dialog:not(.zoom){width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0}form{padding:12px 18px calc(20px + env(safe-area-inset-bottom))}}
 @media(max-width:360px){nav button{font-size:.87rem}.toolbar button{font-size:.84rem}.bag{padding-inline:8px}.group{padding:0 10px}.warn svg{display:none}.top h1{font-size:1.5rem}.toolbar h2{font-size:1rem}}
@@ -38,8 +38,44 @@ position:relative;overflow:hidden;height:226px;background:linear-gradient(#99d3e
 @media(max-width:900px){.winter{left:calc(50% - 53px)}.top.wrap{padding-top:28px}}
 @media(max-width:640px){.hero{height:184px}.winter{width:1380px;height:184px;left:calc(50% - 76px)}.top.wrap{padding-top:14px;align-items:start}.top h1{max-width:55%;width:auto}.top .icon{width:42px;height:42px;min-height:42px;margin:0}.headtools{gap:7px}#tripName{font-size:1.62rem;gap:7px}#tripName.medium{font-size:1.32rem}#tripName.long{font-size:1.07rem}#tripName.long #headline{-webkit-line-clamp:3}}
 @media(max-width:370px){.winter{left:calc(50% - 84px)}.top h1{max-width:55%}#tripName{font-size:1.4rem}#tripName.medium{font-size:1.14rem}#tripName.long{font-size:1rem}}
-.buyrow{display:flex;align-items:center;gap:8px;padding:6px 14px;min-height:68px}.buyrow+.buyrow{border-top:1px solid var(--line)}.buyrow .check{padding:8px 0;line-height:1.55}.buyrow .icon{margin-right:-7px}.qty{border-radius:9px;color:var(--t);background:var(--soft);padding:4px 9px;white-space:nowrap;font-weight:650}.buyrow .notes{display:block;font-size:.92rem;margin-top:3px}.buyrow .itemName{font-weight:650}.buyrow .check.checked .itemName{text-decoration:line-through}.buyrow .check.checked .box{border-color:#008e7d}
 .scroller{scrollbar-width:none}.scroller::-webkit-scrollbar{display:none}.day{white-space:nowrap}.stop .grow{min-width:0}.stop h3{overflow-wrap:anywhere}dialog form{grid-template-columns:minmax(0,1fr)}.errText{color:var(--bad)}.check{overflow-wrap:anywhere}
+
+.stores{display:flex;flex-wrap:wrap;gap:15px 13px;padding:12px 6px 4px 0}
+.stores .pill{min-width:0;max-width:100%;padding:10px 16px;overflow-wrap:anywhere;border-radius:12px;border-width:1.5px}
+.stores .active,.dark .stores .active{background:var(--orange);border-color:var(--orange);color:#352008;box-shadow:none}
+.stores .pill b{line-height:20px;right:-8px;top:-10px;color:#fff;background:#d33944}
+.dark .stores .pill b{color:#311414;background:#ff9383}
+.shopBar{gap:8px;margin-top:22px}.shopBar h2{font-size:1.38rem}.shopBar .secondary{border:1px solid var(--line);background:transparent;color:var(--sub);font-weight:500}
+.sec small{margin-left:6px;font-weight:500}.shopEmpty{padding:9px 0 16px;color:var(--sub)}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,46%),1fr));gap:14px;align-items:start}
+.products+.sec,.shopEmpty+.sec{border-top:1px solid var(--line);padding-top:18px}
+.shot{position:relative;aspect-ratio:1;background:linear-gradient(145deg,var(--soft),var(--card));isolation:isolate}
+.cover,.cover img,.stamp{position:absolute;inset:0;width:100%;height:100%;padding:0;border-radius:0}
+.cover img{object-fit:cover}.placeholder{display:grid;justify-items:center;gap:7px;color:var(--t);font-size:.88rem;margin-bottom:27px}
+.stamp{display:grid;place-items:center;background:#070f1794;color:white}
+.stamp b{font-size:clamp(1.05rem,5.4vw,1.42rem);font-weight:800;letter-spacing:.08em;padding:4px 11px;transform:rotate(-13deg);border:3px solid;border-radius:10px}
+.shot:after{content:"";position:absolute;inset:auto 0 0;height:32%;background:linear-gradient(transparent,#061618ad);pointer-events:none;z-index:1}
+.toggleBuy,.editBuy{position:absolute;z-index:2;bottom:3px;color:white;min-height:48px;padding:7px 10px}
+.toggleBuy{left:2px}.editBuy{right:2px;text-shadow:0 1px 4px #0008;font-weight:600}
+.toggleBuy .box{width:31px;height:31px;border:2px solid white;background:#051a2740;box-shadow:0 1px 4px #0004}
+.bought .box{background:var(--orange);color:#2e1703}.bought .box svg{width:23px;height:23px;stroke-width:3}
+.desc{padding:12px;overflow-wrap:anywhere}.desc .notes{margin-top:3px}
+.bought .desc h3{color:var(--sub);text-decoration:line-through}.viewBill{padding:5px 0;color:var(--t);font-size:.91rem}
+.qtyShop{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr)}
+form .pick{height:107px;border:2px dashed var(--line);border-radius:16px;background:var(--bg);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--t);cursor:pointer}
+.pick:focus-within{outline:3px solid var(--orange)}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pick img{width:100%;height:100%;object-fit:contain}.pick.hasPic svg,.pick.hasPic span,button[hidden]{display:none}
+.pick.hasPic:after{content:"更換照片";position:absolute;bottom:6px;right:8px;border-radius:10px;background:#061820bc;color:white;padding:5px 10px;pointer-events:none;font-size:.82rem}
+.removePic{float:right;font-size:.9rem}.privacy{font-size:.84rem}
+dialog.zoom{width:min(96%,820px);margin:auto}.zoom form{padding:12px 14px 18px}.bigView{max-height:68dvh;overflow:auto;border-radius:12px;background:#0a1618}.bigView img{display:block;margin:auto;max-width:100%;max-height:68dvh;cursor:zoom-in}.bigView img.actual{max-height:none;max-width:none;cursor:zoom-out}
+.stop{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:auto;scroll-margin-top:84px}
+.stop a{cursor:pointer}.stop .icon{width:44px}.stop:focus-visible{outline:3px solid var(--orange)}
+.stop.sorting{opacity:.28;border-style:dashed}.sortingNow,.sortingNow *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.stop.floating{position:fixed;z-index:14;pointer-events:none;opacity:.97;box-shadow:0 12px 25px #082f3a40;border:2px solid var(--on);will-change:transform}
+.stop.insertBefore{box-shadow:0 -4px var(--orange)}.stop.insertAfter{box-shadow:0 4px var(--orange)}
+.sortTip{font-size:.86rem;color:var(--sub);margin:-3px 0 12px}
+@media(max-width:640px){.products{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.desc h3{font-size:1rem}.shopBar .secondary{padding-inline:10px}.shopBar h2{font-size:1.25rem}.shopBar button{font-size:.92rem}.shot .placeholder{font-size:.81rem}.productCard{border-radius:16px}.pickBox .pick{height:98px}}
+@media(max-width:360px){.shopBar button{font-size:.85rem;padding-inline:8px}.desc{padding:9px}.stores .pill{padding-inline:13px}}
 
 </style></head>
 
@@ -169,12 +205,13 @@ other:'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
 alert:'M12 3 2 21h20ZM12 10v4m0 3v.2',
 calendar:'M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18',
 pin:'M12 22Q4 14 4 10a8 8 0 1 1 16 0q0 4-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-grip:'M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1',
+camera:'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+bill:'M5 2l3 2 4-2 4 2 3-2v20l-3-2-4 2-4-2-3 2ZM9 9h6m-6 5h5',
 
 clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 6v6l4 2',
 
 store:'M4 11v10h16V11M2 9l3-6h14l3 6a3.33 3.33 0 0 1-6.66 0 3.34 3.34 0 0 1-6.68 0A3.33 3.33 0 0 1 2 9M9 21v-6h6v6'};
-function I(n,w=20){return n?'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(n==='grip'?3.7:2)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[n]+'"/></svg>':''}
+function I(n,w=20){return n?'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+2+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[n]+'"/></svg>':''}
 function btn(a,label,ic='',cls='',id='',title=''){return '<button type="button" class="'+cls+'" data-act="'+a+'" data-id="'+esc(id)+'" '+(title?'aria-label="'+esc(title)+'" title="'+esc(title)+'"':'')+'>'+I(ic,cls==='icon'?19:18)+label+'</button>'}
 const cat=['證件與錢','電子用品','健康與盥洗','衣物','其他'], bags=['隨身背包','行李箱'], tabs=['行李清單','購物清單','行程'], main=$('main'),dlg=$('#dlg');
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),dateAt=i=>{let d=new Date(s.start+'T12:00:00');d.setDate(d.getDate()+i);return iso(d)};
@@ -197,6 +234,7 @@ function updateClock(){
 let t=new Date(Date.now()+9*3600000);$('#sapporoTime').textContent=pad(t.getUTCHours())+':'+pad(t.getUTCMinutes())
 }
 function render(){
+if(drag)endSort(false);
 let title=tripTitle(s);document.title=title;$('#headline').textContent=title;
 $('#tripName').className=Array.from(title).length>12?'long':Array.from(title).length>6?'medium':'';
 $('#tripName').setAttribute('aria-label',title+'，編輯旅行主題');
@@ -205,6 +243,7 @@ $('nav').innerHTML=tabs.map((t,i)=>btn('tab',t,['bag','shop','map'][i],i===tab?'
 $$('nav button').forEach((e,i)=>e.setAttribute('aria-pressed',i===tab));
 let pos=$('.scroller')?.scrollLeft||0;
 main.innerHTML=[packing,shopping,plan][tab]();
+if(tab===1){$('.productCard').forEach(drawPictures);$('.toggleBuy').forEach(b=>b.setAttribute('aria-pressed',String(!!b.closest('.bought'))));$('.stores [data-act=store]').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('active'))))}
 if($('.scroller')){let p=$('.scroller'),a=p.querySelector('.active');p.scrollLeft=pos;if(a){let dx=a.getBoundingClientRect().left-p.getBoundingClientRect().left;if(dx<0||dx+a.offsetWidth>p.clientWidth)p.scrollLeft+=dx-12}}
 $$('.check').forEach(el=>el.setAttribute('aria-pressed',String(el.classList.contains('checked'))));statusBar()
 }
@@ -221,16 +260,103 @@ let a=items.filter(x=>x.c===i);return '<section class="card group"><header><span
 
 
 function shopping(){
-let shop=current();
-let stores='<div class="scroller">'+s.stores.map(t=>{let n=t.items.filter(x=>!x.done).length;return btn('store',esc(t.name)+(n?'<b>'+n+'</b>':''),'store','pill '+(t===shop?'active':''),t.id)}).join('')+btn('shopEdit','新增店家','plus','pill add')+'</div>';
-if(!shop)return stores+'<div class="card empty">新增店家，開始記下想買的東西。</div>';
-let bar='<div class="toolbar bar"><div class="row grow"><h2 class="grow" style="flex:0 1 auto">'+esc(shop.name)+'</h2>'+btn('shopEdit','','edit','icon',shop.id,'管理店家')+'</div>'+btn('product','新增商品','plus','primary')+'</div>';
-return stores+bar+[false,true].map(done=>{
-let list=shop.items.filter(x=>x.done===done);
-let group='<h3 class="sec">'+(done?'已買':'尚未買')+' <small>（'+list.length+'）</small></h3>';
-if(!list.length)return group+'<div class="card empty">'+I(done?'tick':'shop',30)+(done?'買到的商品會收在這裡':shop.items.length?'都買齊了！':'新增第一件想買的商品')+'</div>';
-return group+'<section class="card">'+list.map(x=>'<div class="buyrow">'+btn('buy',check(x)+'<span class="grow"><span class="itemName">'+esc(x.name)+'</span>'+(x.note?'<span class="notes sub">'+esc(x.note)+'</span>':'')+'</span>','','check '+(done?'checked':''),x.id,(done?'取消已買：':'標為已買：')+x.name)+'<span class="qty">× '+x.qty+'</span>'+btn('product','','edit','icon',x.id,'編輯商品：'+x.name)+'</div>').join('')+'</section>'
-}).join('')}
+ const shop=current();
+ const stores='<div class="stores">'+s.stores.map(t=>{
+  const n=t.items.filter(x=>!x.done).length;
+  return btn('store',esc(t.name)+(n?'<b>'+n+'</b>':''),'','pill '+(t===shop?'active':''),t.id)
+ }).join('')+btn('shopEdit','新增店家','plus','pill add')+'</div>';
+ if(!shop)return stores+'<div class="card empty">新增店家，開始記下想買的東西。</div>';
+ const bar='<div class="toolbar bar shopBar"><h2 class="grow">'+esc(shop.name)+'</h2>'+btn('shopEdit','編輯店家','','secondary',shop.id)+btn('product','新增商品','','primary')+'</div>';
+ return stores+bar+[false,true].map(done=>{
+  const list=shop.items.filter(x=>x.done===done);
+  const heading='<h3 class="sec">'+(done?'已買':'尚未買')+' <small>'+list.length+' 樣</small></h3>';
+  return heading+(list.length?'<div class="products">'+list.map(productCard).join('')+'</div>':'<p class="shopEmpty">'+(done?'買到的商品會收在這裡':shop.items.length?'這間店都買齊了。':'點「新增商品」記下想買的東西。')+'</p>')
+ }).join('')
+}
+function productCard(x){
+ const cover='<span class="placeholder">'+I('camera',28)+'加商品照片</span>'+(x.done?'<span class="stamp"><b>已購買</b></span>':'');
+ return '<article class="card productCard '+(x.done?'bought':'')+'" data-product="'+x.id+'"><div class="shot">'+
+ btn('product',cover,'','cover',x.id,'加商品照片：'+x.name)+
+ btn('buy',check(x),'','toggleBuy',x.id,(x.done?'取消已買：':'標為已買：')+x.name)+
+ btn('product','編輯','','editBuy',x.id,'編輯商品：'+x.name)+'</div>'+
+ '<div class="desc"><h3>'+esc(x.name)+'</h3><p class="sub">數量 × '+x.qty+'</p>'+(x.note?'<p class="sub notes">'+esc(x.note)+'</p>':'')+'</div></article>'
+}
+const photoKey=id=>'product-images:'+id;
+async function getPictures(id){
+ if(!db||!id)return {};
+ const obj=await read(photoKey(id))||{};
+ return Object.fromEntries(['photo','bill'].filter(k=>typeof obj[k]==='string'&&obj[k].startsWith('data:image/jpeg;base64,')).map(k=>[k,obj[k]]))
+}
+async function drawPictures(card){
+ const id=card.dataset.product;
+ try{
+  const {photo,bill}=await getPictures(id);
+  if(!card.isConnected)return;
+  if(photo){
+   const cover=card.querySelector('.cover'),image=new Image();
+   image.alt='商品照片';image.src=photo;image.loading='lazy';image.decoding='async';
+   cover.querySelector('.placeholder').replaceWith(image);
+   cover.dataset.act='zoom';cover.title='放大商品照片';cover.setAttribute('aria-label','放大商品照片：'+card.querySelector('h3').textContent)
+  }
+  if(bill)card.querySelector('.desc').insertAdjacentHTML('beforeend',btn('receipt','查看收據','bill','viewBill',id))
+ }catch{toast('無法讀取本機照片，請重新開啟網頁。')}
+}
+async function showPicture(x,k){
+ if(!x)return;
+ const src=(await getPictures(x.id))[k];
+ if(!src)return toast('這台裝置找不到照片');
+ const label=k==='photo'?'商品照片':'收據照片';
+ modal(label,'<div class="bigView"><img alt="'+label+'"></div><p class="sub">點照片可切換原尺寸</p>');
+ dlg.className='zoom';
+ const el=dlg.querySelector('img');el.src=src;el.onclick=()=>el.classList.toggle('actual')
+}
+function picker(k,label){
+ return '<div class="pickBox"><label class="pick" data-kind="'+k+'">'+I(k==='photo'?'camera':'bill',25)+'<span>'+label+'</span><input type="file" name="'+k+'" aria-label="'+label+'" accept="image/*"></label><button type="button" hidden class="removePic danger">移除'+(k==='photo'?'商品':'收據')+'照片</button></div>'
+}
+async function editProduct(x){
+ const origin=current(),id=x?.id||uid(),base=s;
+ let pics={};
+ try{pics=await getPictures(id)}catch{return toast('無法讀取本機照片，請稍後再試')}
+ if(s!==base||current()!==origin||tab!==1||dlg.open)return;
+ const fields=picker('photo','拍照或選一張商品照片')+nameField('商品名稱',x)+
+ '<div class="two qtyShop">'+field('數量','qty',x?.qty||1,'number','required min="1" max="99999" inputmode="numeric"')+choices('店家','shop',s.stores.map(t=>t.name),s.stores.indexOf(origin))+'</div>'+
+ '<label>備註<textarea name="note" rows="2" maxlength="2000" placeholder="尺寸、顏色、預算…">'+esc(x?.note)+'</textarea></label>'+picker('bill','加收據照片')+
+ '<p class="sub privacy">照片只存於這台裝置的瀏覽器，清單同步與匯出不含照片。</p><label class="row"><input type="checkbox" name="done" '+(x?.done?'checked':'')+'>已購買</label>';
+ const edits={};
+ modal(x?'編輯商品':'新增商品',fields,async d=>{
+  const target=s.stores[+d.shop],v={name:d.name,qty:+d.qty,note:d.note,done:!!d.done};
+  if(!target||s!==base)throw Error('清單已更新，請重新開啟商品。');
+  const form=dlg.querySelector('form');
+  if(Object.keys(edits).length){
+   if(!db)throw Error('此瀏覽器無法儲存照片，請改用一般模式。');
+   lock=true;form.inert=true;
+   try{
+    const next={...pics};
+    for(const [k,f] of Object.entries(edits)){if(f)next[k]=await compress(f);else delete next[k]}
+    await write(photoKey(id),next)
+   }finally{form.inert=false;lock=false}
+  }
+  if(x&&target!==origin)origin.items.splice(origin.items.indexOf(x),1);
+  if(!x||target!==origin)target.items.push({id,...v});else Object.assign(x,v);
+  storeID=target.id;save()
+ },x?()=>{dlg.close();remove(origin.items,x,'已刪除商品')}:null);
+ const previews=new Set();
+ dlg.addEventListener('close',()=>previews.forEach(u=>URL.revokeObjectURL(u)),{once:true});
+ for(const box of dlg.querySelectorAll('.pick')){
+  const input=box.querySelector('input'),rm=box.nextElementSibling,k=input.name;
+  function preview(url){
+   box.querySelector('img')?.remove();rm.hidden=!url;box.classList.toggle('hasPic',!!url);
+   if(url){const el=new Image();el.src=url;el.alt='';box.prepend(el)}
+  }
+  preview(pics[k]);
+  input.onchange=()=>{const f=input.files[0];if(!f)return;edits[k]=f;const u=URL.createObjectURL(f);previews.add(u);preview(u)};
+  rm.onclick=()=>{edits[k]=null;input.value='';preview(null)}
+ }
+}
+
+async function compress(f){
+let image=new Image(),url=URL.createObjectURL(f);try{image.src=url;await image.decode();let scale=Math.min(1,1920/Math.max(image.width,image.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(image.width*scale));c.height=Math.max(1,Math.round(image.height*scale));let g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(image,0,0,c.width,c.height);let q=.9,data;do{data=c.toDataURL('image/jpeg',q);q-=.1}while(data.length>1170000&&q>.25);if(!data.startsWith('data:image/jpeg;base64,')||data.length>1300000)throw Error();return data}
+catch{throw Error('無法處理這張圖片，請改用 JPG、PNG 或較小的照片。')}finally{URL.revokeObjectURL(url)}}
 function calc(a){
 let next=540;return a.map((x,i)=>{let start=x.time?+x.time.slice(0,2)*60 + +x.time.slice(3):next;let clash=i>0&&start<next;next=start+x.stay+x.ride;return {start,clash}})}
 function hh(m){return pad(Math.floor(m/60)%24)+':'+pad(m%60)}
@@ -240,16 +366,17 @@ function plan(){
 let a=s.days[day],times=calc(a);
 return '<div class="bar card pad"><div class="row grow">'+I('calendar',23)+'<b>'+s.start.replaceAll('-','/')+' 出發 · '+s.days.length+' 天</b></div>'+btn('dates','設定','edit','secondary')+'</div><div class="scroller">'+s.days.map((_,i)=>btn('day','Day '+(i+1)+'<span>'+dateAt(i).slice(5).replace('-','/')+' 週'+'日一二三四五六'[new Date(dateAt(i)+'T12:00:00').getDay()]+'</span>','','pill day '+(day===i?'active':''),i)).join('')+btn('more','加一天','plus','pill add')+'</div>'+
 '<div class="bar toolbar"><h2>Day '+(day+1)+' 行程</h2>'+btn('stop','新增景點','plus','primary')+'</div>'+
+(a.length>1?'<p class="sortTip">長按景點卡片，拖曳調整順序</p>':'')+
 (!a.length?'<div class="empty card">'+I('map',40)+'<h3>第一站想去哪裡？</h3><p class="sub">加入景點，自動推算下一站抵達時間。</p></div>':a.map((x,i)=>{
 let {start,clash}=times[i],after=a[i+1],url=maps(x.url)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.name);
-return '<section class="row stop card" data-index="'+i+'"><button class="icon grip" aria-label="拖曳排序，或用上下鍵移動" title="拖曳排序">'+I('grip',23)+'</button><div class="time">'+hh(start)+(start>=1440?'<br>+'+Math.floor(start/1440)+' 天':'')+'</div><div class="grow"><h3>'+esc(x.name)+'</h3><div class="sub">停留 '+x.stay+' 分鐘 · <a target="_blank" rel="noopener" href="'+esc(url)+'">地圖</a></div><div class="notes sub">'+esc(x.note)+'</div>'+(clash?'<span class="warn">與前一站時間重疊</span>':'')+'</div>'+btn('stop','','edit','icon',x.id,'編輯景點')+'</section>'+
-(after?'<div class="between">'+btn('ride','交通 '+x.ride+' 分鐘','clock','',x.id)+'<a rel="noopener" target="_blank" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(loc(x))+'&destination='+encodeURIComponent(loc(after))+'">看路線</a></div>':'')}).join('')+'<p class="sub sec">拖曳左側六點可排序。留空時間會依上一站的停留與交通時間推算，第一站預設 09:00。</p>')}
+return '<section class="row stop card" tabindex="0" aria-label="第'+(i+1)+'站，'+esc(x.name)+'，長按拖曳或用上下鍵移動" data-index="'+i+'"><div class="time">'+hh(start)+(start>=1440?'<br>+'+Math.floor(start/1440)+' 天':'')+'</div><div class="grow"><h3>'+esc(x.name)+'</h3><div class="sub">停留 '+x.stay+' 分鐘 · <a target="_blank" rel="noopener" href="'+esc(url)+'">地圖</a></div><div class="notes sub">'+esc(x.note)+'</div>'+(clash?'<span class="warn">與前一站時間重疊</span>':'')+'</div>'+btn('stop','','edit','icon',x.id,'編輯景點')+'</section>'+
+(after?'<div class="between">'+btn('ride','交通 '+x.ride+' 分鐘','clock','',x.id)+'<a rel="noopener" target="_blank" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(loc(x))+'&destination='+encodeURIComponent(loc(after))+'">看路線</a></div>':'')}).join('')+'<p class="sub sec">留空時間會依上一站的停留與交通時間推算，第一站預設 09:00。</p>')}
 function field(label,name,value='',type='text',attrs=''){return '<label>'+label+'<input name="'+name+'" value="'+esc(value)+'" type="'+type+'" '+attrs+'></label>'}
 function nameField(label,x){return field(label,'name',x?.name,'text','required maxlength="100" pattern=".*\\S.*"')}
 function notes(x){return '<label>備註<textarea name="note" rows="2" maxlength="2000">'+esc(x?.note)+'</textarea></label>'}
 function choices(label,name,values,val){return '<label>'+label+'<select name="'+name+'">'+values.map((x,i)=>'<option value="'+i+'" '+(i===val?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'}
 function modal(title,body,submit,del,ok='儲存'){
-dlg.innerHTML='<form><div class="bar"><h2 id="title">'+esc(title)+'</h2>'+btn('close','','x','icon','','關閉')+'</div>'+body+'<p class="err" role="alert"></p>'+(submit?'<div class="actions">'+(del?btn('del','刪除','','danger'):'')+btn('close','取消','','plain')+'<button type="submit" class="primary">'+ok+'</button></div>':'')+'</form>';
+dlg.className='';dlg.innerHTML='<form><div class="bar"><h2 id="title">'+esc(title)+'</h2>'+btn('close','','x','icon','','關閉')+'</div>'+body+'<p class="err" role="alert"></p>'+(submit?'<div class="actions">'+(del?btn('del','刪除','','danger'):'')+btn('close','取消','','plain')+'<button type="submit" class="primary">'+ok+'</button></div>':'')+'</form>';
 dlg.setAttribute('aria-labelledby','title');if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
 const form=dlg.querySelector('form');form.onsubmit=async e=>{e.preventDefault();if(!submit)return;let action=form.querySelector('[type=submit]');action.disabled=true;try{let data=Object.fromEntries(new FormData(form));if(data.name!==undefined){data.name=data.name.trim();if(!data.name)throw Error('請填寫名稱')}let r=await submit(data);if(r!==false&&form.isConnected)dlg.close()}catch(ex){form.querySelector('.err').textContent=ex.message}finally{action.disabled=false}};
 if(del)form.querySelector('[data-act=del]').onclick=del}
@@ -263,11 +390,6 @@ function editStore(x){modal(x?'編輯店家':'新增店家',nameField('店家名
 if(s.stores.some(t=>t!==x&&t.name===d.name))throw Error('已有同名店家');
 if(x)x.name=d.name;else{s.stores.push({id:storeID=uid(),name:d.name,items:[]})}save()
 },x?()=>sure('刪除店家','確定刪除「'+x.name+'」與店內 '+x.items.length+' 件商品？',()=>remove(s.stores,x,'已刪除店家'),'刪除'):null)}
-function editProduct(x){
-let items=current().items;
-modal(x?'編輯商品':'新增商品',nameField('商品名稱',x)+field('數量','qty',x?.qty||1,'number','required min="1" max="99999" inputmode="numeric"')+notes(x)+'<label class="row"><input type="checkbox" name="done" '+(x?.done?'checked':'')+'>已購買</label>',d=>{
-let v={name:d.name,qty:+d.qty,note:d.note,done:!!d.done};if(x)Object.assign(x,v);else items.push({id:uid(),...v});save()
-},x?()=>{dlg.close();remove(items,x,'已刪除商品')}:null)}
 function editStop(x){let a=s.days[day],pos=x?a.indexOf(x):a.length,prev=a[pos-1],auto=prev?calc(a)[pos-1].start+prev.stay+prev.ride:540;
 modal(x?'編輯景點':'新增景點',nameField('景點名稱',x)+field('日期','date',dateAt(day),'date','required min="'+s.start+'" max="'+dateAt(s.days.length-1)+'"')+'<div class="two">'+field('抵達時間（選填）','time',x?.time||'','time')+field('停留分鐘','stay',x?.stay??60,'number','required min="0" max="1440" inputmode="numeric"')+'</div><div class="sub">時間留空會自動推算，目前預估 '+hh(auto)+'。</div>'+field('Google 地圖網址','url',x?.url,'url','placeholder="https://maps.app.goo.gl/…" maxlength="2000"')+notes(x),d=>{
 if(d.url&&!maps(d.url))throw Error('請填入有效的 Google 地圖 HTTPS 網址。');
@@ -278,11 +400,91 @@ function dates(){modal('設定行程',field('出發日','start',s.start,'date','
 if(s.days.slice(+d.days).some(a=>a.length))throw Error('即將移除的日期還有景點，請先移動或刪除。');s.start=d.start;s.days=Array.from({length:+d.days},(_,i)=>s.days[i]||[]);day=Math.min(day,s.days.length-1);save()})}
 function reorder(i,j){let a=s.days[day];if(!a||j<0||j>=a.length||i===j)return;a.splice(j,0,a.splice(i,1)[0]);save()}
 let drag;
-function move(y){if(!drag)return;let list=$$('.stop');list.forEach((r,i)=>{let b=r.getBoundingClientRect();if(y>=b.top&&y<=b.bottom)drag.to=i;r.classList.remove('over')});list[drag.to]?.classList.add('over')}
-main.addEventListener('pointerdown',e=>{let h=e.target.closest('.grip');if(!h||!e.isPrimary)return;let row=h.closest('.stop'),i=+row.dataset.index;h.setPointerCapture(e.pointerId);row.classList.add('moving');drag={from:i,to:i,y:e.clientY};drag.int=setInterval(()=>{if(!drag)return;let dy=drag.y<95?-12:drag.y>innerHeight-70?12:0;if(dy){scrollBy(0,dy);move(drag.y)}},25)});
-main.addEventListener('pointermove',e=>{if(drag)move(drag.y=e.clientY)});
-for(let ev of ['pointerup','pointercancel','lostpointercapture'])main.addEventListener(ev,()=>{if(drag){let d=drag;clearInterval(d.int);drag=null;$$('.stop').forEach(el=>el.classList.remove('over','moving'));if(ev==='pointerup')reorder(d.from,d.to)}});
-main.addEventListener('keydown',e=>{if(!e.target.closest('.grip')||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();let i=+e.target.closest('.stop').dataset.index,j=i+(e.key==='ArrowUp'?-1:1);reorder(i,j);$$('.grip')[j]?.focus()});
+function startSort(target,id,x,y,touch){
+ const row=target.closest('.stop');
+ if(!row||target.closest('a,button,input,select,textarea')||drag||lock||s.days[day].length<2)return;
+ const from=+row.dataset.index;
+ const d=drag={row,id,x,y,touch,from,to:from,rows:$$('.stop'),active:false};
+ d.hold=setTimeout(()=>lift(d),350)
+}
+function lift(d){
+ if(d!==drag||!d.row.isConnected)return endSort(false);
+ clearTimeout(d.hold);d.active=true;
+ const rect=d.row.getBoundingClientRect();
+ d.offset=d.y-rect.top;d.ghost=d.row.cloneNode(true);
+ d.ghost.classList.add('floating');d.ghost.inert=true;d.ghost.setAttribute('aria-hidden','true');
+ Object.assign(d.ghost.style,{left:rect.left+'px',width:rect.width+'px',top:'0px'});
+ document.body.append(d.ghost);d.row.classList.add('sorting');
+ document.body.classList.add('sortingNow');
+ updateSort(d);
+ d.scroll=setInterval(()=>{
+  if(d!==drag||!d.moved)return;
+  const by=d.y<100?-10:d.y>innerHeight-76?10:0;
+  if(by){scrollBy(0,by);updateSort(d)}
+ },20)
+}
+function updateSort(d){
+ d.ghost.style.transform='translateY('+(d.y-d.offset)+'px) scale(1.015)';
+ const centers=d.rows.map(el=>{const r=el.getBoundingClientRect();return r.top+r.height/2});
+ const nearest=centers.reduce((best,v,i)=>Math.abs(v-d.y)<Math.abs(centers[best]-d.y)?i:best,0);
+ d.to=d.moved?nearest:d.from;
+ d.rows.forEach((r,i)=>{
+  r.classList.toggle('insertBefore',i===d.to&&i<d.from);
+  r.classList.toggle('insertAfter',i===d.to&&i>d.from)
+ })
+}
+function trackSort(e,p){
+ const d=drag;if(!d)return;
+ if(!d.active){
+  if(Math.hypot(p.clientX-d.x,p.clientY-d.y)<8)return;
+  if(d.touch)return endSort(false);
+  lift(d);if(!drag)return
+ }
+ if(!e.cancelable&&d.touch)return endSort(false);
+ e.preventDefault();d.y=p.clientY;d.moved=true;updateSort(d)
+}
+function endSort(commit){
+ const d=drag;if(!d)return;drag=null;
+ clearTimeout(d.hold);if(!d.active)return;
+ clearInterval(d.scroll);d.ghost.remove();
+ document.body.classList.remove('sortingNow');
+ d.rows.forEach(el=>el.classList.remove('sorting','insertBefore','insertAfter'));
+ if(commit&&d.row.isConnected&&d.from!==d.to)reorder(d.from,d.to)
+}
+// A normal swipe must stay native. Only consume touchmove after the hold timer fires.
+main.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1)return endSort(false);
+ const t=e.touches[0];startSort(e.target,t.identifier,t.clientX,t.clientY,true)
+},{passive:true});
+main.addEventListener('touchmove',e=>{
+ if(!drag?.touch)return;
+ if(e.touches.length!==1)return endSort(false);
+ const t=e.touches[0];if(t.identifier===drag.id)trackSort(e,t)
+},{passive:false});
+main.addEventListener('touchend',e=>{
+ if(!drag?.touch)return;
+ if(drag.active&&e.cancelable)e.preventDefault();
+ endSort(!e.touches.length)
+},{passive:false});
+main.addEventListener('touchcancel',()=>endSort(false));
+main.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch'&&e.isPrimary&&e.button===0)startSort(e.target,e.pointerId,e.clientX,e.clientY,false)
+});
+addEventListener('pointermove',e=>{if(drag&&!drag.touch&&e.pointerId===drag.id)trackSort(e,e)});
+for(const key of ['pointerup','pointercancel'])addEventListener(key,e=>{
+ if(drag&&!drag.touch&&e.pointerId===drag.id)endSort(key==='pointerup')
+});
+main.addEventListener('contextmenu',e=>{if(e.target.closest('.stop')&&!e.target.closest('a,button'))e.preventDefault()});
+addEventListener('blur',()=>endSort(false));
+addEventListener('scroll',()=>{if(drag&&!drag.active)endSort(false)},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endSort(false)});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')return endSort(false);
+ if(!e.target.matches('.stop')||!['ArrowUp','ArrowDown'].includes(e.key)||drag)return;
+ e.preventDefault();const i=+e.target.dataset.index,j=i+(e.key==='ArrowUp'?-1:1);
+ reorder(i,j);$$('.stop')[j]?.focus()
+});
+
 document.addEventListener('click',e=>{
 let b=e.target.closest('[data-act]');if(!b||!s||lock)return;let id=b.dataset.id,f=a=>a?.find(x=>x.id===id),item=f(s.pack),product=f(current()?.items),stop=f(s.days[day]);
 switch(b.dataset.act){
@@ -299,6 +501,7 @@ case 'store':storeID=id;render();break;
 case 'shopEdit':editStore(f(s.stores));break;
 case 'product':editProduct(product);break;
 case 'buy':product.done=!product.done;save();break;
+case 'zoom':case 'receipt':showPicture(product,b.dataset.act==='zoom'?'photo':'bill').catch(()=>toast('照片無法讀取'));break;
 case 'dates':dates();break;
 case 'day':day=+id;render();break;
 case 'more':if(s.days.length>=365)return toast('單趟最多 365 天');s.days.push([]);day=s.days.length-1;save();break;
@@ -383,7 +586,7 @@ async function disconnect(){if(busy)return;session=null;try{sessionStorage.remov
 function cloudDialog(){
 let owner=activeKey.startsWith('git:')?activeKey.slice(4):location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
 let tools='<div class="two">'+btn('export','匯出清單備份','','secondary')+btn('import','匯入清單備份','','secondary')+'</div><input hidden style="display:none" type="file" id="restoreFile" accept=".json">';
-let intro='<p class="sub">'+esc(syncLabel())+'。連接 GitHub 後，旅行主題、清單與每日行程會同步到私人儲存庫。</p>';
+let intro='<p class="sub">'+esc(syncLabel())+'。連接 GitHub 後，旅行主題、清單與每日行程會同步到私人儲存庫。商品與收據照片只留在此瀏覽器，不含在清單備份中。</p>';
 let help='<details '+(!session?'open':'')+'><summary>GitHub 同步設定</summary><ol class="sub"><li>在 GitHub 確認 <b>my-travel-data</b> 已設為 Private。若已有此儲存庫，不必再建立。</li><li>建立 <a href="https://github.com/settings/personal-access-tokens/new?name=My%20Travel&contents=write" target="_blank" rel="noopener">Fine-grained token</a>，在 Only select repositories 只選 my-travel-data，將 Contents 設為 Read and write。</li><li>在下方輸入帳號和權杖。權杖只供此分頁使用，關閉後請重新連接。請勿把權杖傳給他人或貼進程式碼。</li></ol></details>';
 let info='<p class="sub">登入時優先載入已有的雲端資料，本機清單會分開保留。切換裝置時請連接同一個 GitHub 帳號。</p>';
 let account=activeKey!=='local'?'<div class="note">'+esc(owner)+'/my-travel-data<br>'+(busy?'同步中…':dirty?'有尚未同步的變更':session?'已連接':'請重新輸入權杖以繼續同步')+'</div>':'';
