@@ -77,6 +77,7 @@ dialog.zoom{width:min(96%,820px);margin:auto}.zoom form{padding:12px 14px 18px}.
 @media(max-width:640px){.products{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.desc h3{font-size:1rem}.shopBar .secondary{padding-inline:10px}.shopBar h2{font-size:1.25rem}.shopBar button{font-size:.92rem}.shot .placeholder{font-size:.81rem}.productCard{border-radius:16px}.pickBox .pick{height:98px}}
 @media(max-width:360px){.shopBar button{font-size:.85rem;padding-inline:8px}.desc{padding:9px}.stores .pill{padding-inline:13px}}
 
+.autoBox{padding:13px 14px;border-radius:15px;background:var(--soft);display:grid;gap:6px}.autoBox .secondary{background:var(--card);margin-top:6px}.autoBox .sub{font-size:.85rem}.autoBox input{flex:none}.autoBox label{font-size:1rem}.autoBox strong{color:var(--t)}
 </style></head>
 
 <body>
@@ -639,13 +640,16 @@ case 'ride':modal('設定交通時間',field('前往下一站的分鐘數','ride
 case 'renameTrip':editTitle();break;
 case 'cloud':cloudDialog();break;
 case 'sync':dlg.close();sync();break;
-case 'disconnect':disconnect();break;
+case 'rememberDevice':changeRemember(true);break;
+case 'forgetDevice':changeRemember(false);break;
+case 'disconnect':disconnect().catch(()=>{$('.err').textContent='中斷連接失敗，請稍後重試。'});break;
 case 'pull':sure('改用雲端版本','先保留本機衝突備份，再載入雲端最新資料。',async()=>{await write('backup:'+activeKey,record());await refresh(true);toast('已載入雲端版本')},'載入雲端');break;
 case 'restore':sure('還原備份','會將這台裝置保留的衝突備份設為目前版本，並同步至雲端。',async()=>{let r=await read('backup:'+activeKey);if(!r)throw Error('此裝置沒有衝突備份');s=r.data;day=0;storeID=null;save()},'還原');break;
 case 'export':exportFile();break;
 case 'import':$('#restoreFile').click();break;
 }}
 );
+dlg.addEventListener('close',()=>{if(!dlg.open){const field=dlg.querySelector('input[name=token]');if(field)field.value=''}});
 dlg.addEventListener('click',e=>{if(e.target===dlg&&!lock)dlg.close()});dlg.addEventListener('cancel',e=>{if(lock)e.preventDefault()});
 function openDB(){return new Promise((ok,no)=>{let q=indexedDB.open('travel-lagoon-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('data');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
 function oper(k,v,mode){return new Promise((ok,no)=>{let t=db.transaction('data',mode?'readwrite':'readonly'),o=t.objectStore('data'),q=mode?o.put(v,k):o.get(k);t.oncomplete=()=>ok(q.result);t.onabort=t.onerror=()=>no(Error('裝置儲存空間不足或已停用'))})}
@@ -666,6 +670,107 @@ if(data?.v!==1||!/^\d{4}-\d\d-\d\d$/.test(data.start)||!Number.isFinite(Date.par
 async function exportFile(){try{
 let copy=cloudCopy(s),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({data:copy})],{type:'application/json'}));a.download='my-travel-'+iso(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }catch(ex){$('.err').textContent='備份未完成。'+ex.message}}
+const deviceSlot='private-sync-login-v1';
+let rememberedId='';
+function forgetTab(){
+ try{sessionStorage.removeItem('tripAuth')}catch{}
+}
+function loginParams(owner,iv){
+ return {name:'AES-GCM',iv,additionalData:new TextEncoder().encode('my-travel-data/v1/'+owner)}
+}
+async function packLogin(auth){
+ const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const cipher=await crypto.subtle.encrypt(loginParams(auth.owner,iv),key,new TextEncoder().encode(auth.token));
+ return {key,iv,cipher,owner:auth.owner,id:uid()}
+}
+async function unpackLogin(v,account){
+ if(!v||!v.id||'git:'+v.owner!==account||v.key?.extractable!==false)return null;
+ const bytes=await crypto.subtle.decrypt(loginParams(v.owner,v.iv),v.key,v.cipher);
+ const token=new TextDecoder().decode(bytes);
+ if(!/^github_pat_[a-zA-Z0-9_]+$/.test(token))throw Error('無法讀取此裝置的登入資料。');
+ return {owner:v.owner,token}
+}
+function storeLogin(account,v){
+ return new Promise((yes,no)=>{
+  const tx=db.transaction('data','readwrite'),st=tx.objectStore('data');
+  tx.oncomplete=yes;tx.onerror=tx.onabort=()=>no(Error('無法保存裝置設定，請檢查瀏覽器儲存空間。'));
+  st.put(account,'last');
+  if(v)st.put(v,deviceSlot);else st.delete(deviceSlot)
+ })
+}
+async function setLogin(auth,keep){
+ const account=auth?'git:'+auth.owner:'local';
+ let v=null;
+ if(keep&&auth){
+  try{v=await packLogin(auth);await storeLogin(account,v);
+   const check=await unpackLogin(await read(deviceSlot),account);
+   if(check?.token!==auth.token)throw Error()
+  }catch{
+   v=null;await storeLogin(account,null)
+  }
+ }else await storeLogin(account,null);
+ rememberedId=v?.id||'';forgetTab();
+ return !!v
+}
+async function loadLogin(){
+ rememberedId='';
+ try{
+  const v=await read(deviceSlot),auth=await unpackLogin(v,activeKey);
+  if(auth){rememberedId=v.id;session=auth;forgetTab();return}
+ }catch{err='無法讀取裝置登入資料，請重新連接 GitHub。'}
+ // Existing tabs from the earlier release remain usable until the user opts in.
+ try{const a=JSON.parse(sessionStorage.getItem('tripAuth'));
+ if(a&&'git:'+a.owner===activeKey&&/^github_pat_[A-Za-z0-9_]+$/.test(a.token))session=a
+ }catch{}
+ forgetTab()
+}
+async function clearRevoked(auth){
+ if(session!==auth)return;
+ const saved=rememberedId;
+ rememberedId='';session=null;forgetTab();clearTimeout(syncTimer);
+ if(saved)try{
+  await new Promise((yes,no)=>{
+   const tx=db.transaction('data','readwrite'),st=tx.objectStore('data'),q=st.get(deviceSlot);
+   q.onsuccess=()=>{if(q.result?.id===saved)st.delete(deviceSlot)};
+   tx.oncomplete=yes;tx.onerror=tx.onabort=no
+  })
+ }catch{}
+ statusBar()
+}
+async function changeRemember(keep){
+ if(!session||lock||busy)return toast('請等同步完成後再試。');
+ lock=true;
+ try{
+  if(keep)await privateOnly(session);
+  const saved=await setLogin(session,keep);
+  if(keep&&!saved)throw Error('瀏覽器無法保存登入資料，這次仍可同步。');
+  dlg.close();toast(keep?'已記住這台裝置，下次會自動同步。':'已移除裝置記憶，僅本次使用。')
+ }catch(ex){$('.err').textContent=ex.message}
+ finally{lock=false}
+}
+function rememberField(){
+ return '<div class="autoBox"><label class="row"><input type="checkbox" name="remember" checked>記住這台裝置並自動同步</label><p class="sub">權杖加密存於此瀏覽器。能使用這個瀏覽器的人也能開啟清單，共用裝置請取消勾選。</p></div>'
+}
+function rememberControls(){
+ if(!session)return '';
+ return '<div class="autoBox"><strong>'+(rememberedId?'自動同步已開啟':'目前只在本頁同步')+'</strong><p class="sub">'+(rememberedId?'在這個瀏覽器重開網站會自動連線。':'只在自己的裝置啟用。權杖會加密儲存在這個瀏覽器。')+'</p>'+btn(rememberedId?'forgetDevice':'rememberDevice',rememberedId?'忘記這台裝置':'記住這台裝置並自動同步','cloud','secondary')+'</div>'
+}
+async function resumeSync(){
+ if(!s||!db||lock||busy||document.hidden||drag)return;
+ if(rememberedId){
+  const id=rememberedId;
+  try{
+   const v=await read(deviceSlot);
+   if(rememberedId!==id||busy||lock)return;
+   if(v?.id!==id){
+    rememberedId='';session=null;forgetTab();statusBar();return
+   }
+  }catch{return}
+ }
+ if(session&&(dirty||!dlg.open))sync()
+}
+
 const encodeData=s=>btoa(Array.from(new TextEncoder().encode(s),n=>String.fromCharCode(n)).join('')),decodeData=b=>new TextDecoder().decode(Uint8Array.from(atob(b),v=>v.charCodeAt(0)));
 async function api(path='',body,optional=false,auth=session){
 let method='GET';
@@ -679,6 +784,7 @@ if(!auth)throw Error('請先重新連接 GitHub。');
 if(!/^[a-z0-9-]+$/i.test(auth.owner))throw Error('請確認 GitHub 帳號名稱。');
 let resp;
 try{resp=await fetch('https://api.github.com/repos/'+auth.owner+'/my-travel-data'+path,{method,headers:{Authorization:'Bearer '+auth.token,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)})}catch{throw Error('目前連不到 GitHub，請檢查網路後重試。')}
+if(resp.status===401&&session===auth)await clearRevoked(auth);
 if(resp.status===404&&optional)return null;
 if(!resp.ok)throw Error(({401:'權杖無效或已過期，請重新連接。',403:'請確認權杖有 Contents 讀寫權限，或稍後再試。',404:'找不到私人儲存庫或無權限，請檢查帳號和授權。',409:'雲端版本已變更，請先載入最新版本。',422:'寫入衝突，請檢查雲端版本。'})[resp.status]||'GitHub 暫時無法使用（'+resp.status+'）');
 return resp.json()}
@@ -717,19 +823,27 @@ if(!latest&&!cache&&activeKey!=='local'&&activeKey!==key)throw Error('請先切�
 if(!latest&&!cache&&!d.allow)throw Error('雲端沒有資料。若要首次上傳，請勾選同意建立雲端資料。');
 if(!latest&&cache?.rev)throw Error('雲端資料檔已移除，請先到 GitHub 確認。');
 let target=cache?.dirty?cache:latest||{data:s,rev:'',dirty:true};
-activeKey=key;session=auth;await write('last',key);try{sessionStorage.setItem('tripAuth',JSON.stringify(auth))}catch{}
-await adopt(target);if(dirty)setTimeout(sync,50);else toast('已載入 GitHub 資料');
+const kept=await setLogin(auth,!!d.remember);
+activeKey=key;session=auth;
+await adopt(target);
+if(dirty)setTimeout(sync,50);
+toast(kept?'已連接，下次開啟會自動同步。':d.remember?'已連接。瀏覽器無法記住此裝置，僅本次同步。':'已連接，僅本次同步。');
 }finally{lock=false}}
-async function disconnect(){if(busy)return;session=null;try{sessionStorage.removeItem('tripAuth')}catch{}activeKey='local';await write('last','local');await adopt(await read('local')||{data:initial(),rev:'',dirty:false});dlg.close();toast('已切回本機清單，雲端資料仍保留')}
+async function disconnect(){
+ if(busy||lock)return toast('請等同步完成後再試。');
+ lock=true;
+ try{await setLogin(null,false);session=null;clearTimeout(syncTimer);activeKey='local';await adopt(await read('local')||{data:initial(),rev:'',dirty:false});dlg.close();toast('已忘記這台裝置並切回本機清單，雲端資料仍保留')}
+ finally{lock=false}
+}
 function cloudDialog(){
 let owner=activeKey.startsWith('git:')?activeKey.slice(4):location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
 let tools='<div class="two">'+btn('export','匯出清單備份','','secondary')+btn('import','匯入清單備份','','secondary')+'</div><input hidden style="display:none" type="file" id="restoreFile" accept=".json">';
 let intro='<p class="sub">'+esc(syncLabel())+'。連接 GitHub 後，旅行主題、清單與每日行程會同步到私人儲存庫。新商品照和收據會一起同步。舊照片請在原裝置補傳。移除照片後，Git 歷史仍可能保留副本。匯出的清單不含影像檔。</p>';
-let help='<details '+(!session?'open':'')+'><summary>GitHub 同步設定</summary><ol class="sub"><li>在 GitHub 確認 <b>my-travel-data</b> 已設為 Private。若已有此儲存庫，不必再建立。</li><li>建立 <a href="https://github.com/settings/personal-access-tokens/new?name=My%20Travel&contents=write" target="_blank" rel="noopener">Fine-grained token</a>，在 Only select repositories 只選 my-travel-data，將 Contents 設為 Read and write。</li><li>在下方輸入帳號和權杖。權杖只供此分頁使用，關閉後請重新連接。請勿把權杖傳給他人或貼進程式碼。</li></ol></details>';
+let help='<details><summary>GitHub 同步設定</summary><ol class="sub"><li>在 GitHub 確認 <b>my-travel-data</b> 已設為 Private。若已有此儲存庫，不必再建立。</li><li>建立 <a href="https://github.com/settings/personal-access-tokens/new?name=My%20Travel&contents=write" target="_blank" rel="noopener">Fine-grained token</a>，在 Only select repositories 只選 my-travel-data，將 Contents 設為 Read and write。</li><li>在下方輸入帳號和權杖。勾選記住裝置後，下次用同一個瀏覽器開啟就會自動同步。請勿把權杖傳給他人或貼進程式碼。</li></ol></details>';
 let info='<p class="sub">登入時優先載入已有的雲端資料，本機清單會分開保留。切換裝置時請連接同一個 GitHub 帳號。</p>';
 let account=activeKey!=='local'?'<div class="note">'+esc(owner)+'/my-travel-data<br>'+(busy?'同步中…':dirty?'有尚未同步的變更':session?'已連接':'請重新輸入權杖以繼續同步')+'</div>':'';
-modal('資料與雲端同步',account+(err?'<p class="errText">'+esc(err)+'</p>':'')+(session?'<div class="two">'+btn('sync','立即同步','cloud','secondary')+btn('pull','載入雲端版本','','secondary')+'</div>'+btn('restore','還原本機衝突備份','','plain'):'')+intro+
-(!session||err?help+field('GitHub 帳號','owner',owner,'text','required autocomplete="username" placeholder="GitHub username"')+field('私人儲存庫權杖','token','','password','required autocomplete="off" placeholder="github_pat_…"')+'<label class="row"><input type="checkbox" name="allow">雲端尚無資料時，允許上傳目前清單</label>':'')+
+modal('資料與雲端同步',account+rememberControls()+(err?'<p class="errText">'+esc(err)+'</p>':'')+(session?'<div class="two">'+btn('sync','立即同步','cloud','secondary')+btn('pull','載入雲端版本','','secondary')+'</div>'+btn('restore','還原本機衝突備份','','plain'):'')+intro+
+(!session||err?field('GitHub 帳號','owner',owner,'text','required autocomplete="username" placeholder="GitHub username"')+field('私人儲存庫權杖','token','','password','required autocomplete="off" placeholder="github_pat_…"')+rememberField()+help+'<label class="row"><input type="checkbox" name="allow">雲端尚無資料時，允許上傳目前清單</label>':'')+
 info+(session?btn('migratePics','補傳本機照片','camera','secondary'):'')+tools+(activeKey!=='local'?btn('disconnect','中斷連接並切回本機清單','','plain'):''),!session||err?connect:null,null,'連接 GitHub');
 $('#restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{
 let archive=JSON.parse(await f.text()),d=cloudCopy(archive.data);
@@ -740,9 +854,12 @@ updateClock();setInterval(updateClock,15000);
 let m;try{m=localStorage.getItem('travel-mode')}catch{}setTheme(m?m==='dark':matchMedia('(prefers-color-scheme:dark)').matches);
 try{db=await openDB();activeKey=await read('last')||'local';let cache=await read(activeKey);
 if(cache){s=validate(cache.data);rev=cache.rev;dirty=cache.dirty;publishedImages=cache.publishedImages||(!dirty?imageIds(s):[])}else{s=initial();await persist()}
-try{let a=JSON.parse(sessionStorage.getItem('tripAuth'));if(a&&'git:'+a.owner===activeKey)session=a}catch{}
+await loadLogin();
 }catch{diskError=true;s=initial();toast('瀏覽器不允許儲存，請改用一般模式開啟網頁。')}
 render();if(session)sync()}
-addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(session&&(document.hidden?dirty:!dlg.open))sync()});setInterval(()=>{if(session&&!document.hidden&&!dirty&&!dlg.open&&!drag&&!err)refresh()},90000);
+addEventListener('online',resumeSync);
+addEventListener('pageshow',e=>{if(e.persisted)resumeSync()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(session&&dirty)sync()}else resumeSync()});
+setInterval(()=>{if(!err||/連不到|暫時無法/.test(err))resumeSync()},45000);
 start()
 </script></body></html>
