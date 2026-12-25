@@ -243,7 +243,7 @@ $('nav').innerHTML=tabs.map((t,i)=>btn('tab',t,['bag','shop','map'][i],i===tab?'
 $$('nav button').forEach((e,i)=>e.setAttribute('aria-pressed',i===tab));
 let pos=$('.scroller')?.scrollLeft||0;
 main.innerHTML=[packing,shopping,plan][tab]();
-if(tab===1){$('.productCard').forEach(drawPictures);$('.toggleBuy').forEach(b=>b.setAttribute('aria-pressed',String(!!b.closest('.bought'))));$('.stores [data-act=store]').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('active'))))}
+if(tab===1){$$('.productCard').forEach(drawPictures);$$('.toggleBuy').forEach(b=>b.setAttribute('aria-pressed',String(!!b.closest('.bought'))));$$('.stores [data-act=store]').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('active'))))}
 if($('.scroller')){let p=$('.scroller'),a=p.querySelector('.active');p.scrollLeft=pos;if(a){let dx=a.getBoundingClientRect().left-p.getBoundingClientRect().left;if(dx<0||dx+a.offsetWidth>p.clientWidth)p.scrollLeft+=dx-12}}
 $$('.check').forEach(el=>el.setAttribute('aria-pressed',String(el.classList.contains('checked'))));statusBar()
 }
