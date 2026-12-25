@@ -282,15 +282,134 @@ function productCard(x){
  '<div class="desc"><h3>'+esc(x.name)+'</h3><p class="sub">數量 × '+x.qty+'</p>'+(x.note?'<p class="sub notes">'+esc(x.note)+'</p>':'')+'</div></article>'
 }
 const photoKey=id=>'product-images:'+id;
-async function getPictures(id){
+const picFields={photo:'picRef',bill:'receiptRef'},jpeg='data:image/jpeg;base64,';
+const isRef=id=>typeof id==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id);
+const validImage=v=>typeof v==='string'&&v.startsWith(jpeg)&&v.length<=1300000&&/^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(v.slice(jpeg.length));
+const fileFor=id=>'shopping-images/'+id+'.jpg';
+const cacheKey=(owner,id)=>'cached-jpeg:'+owner+':'+id;
+const tasks=new Map();
+function imageIds(data){
+ const ids=new Set();
+ for(const store of data.stores)for(const x of store.items)for(const fld of Object.values(picFields)){
+  if(isRef(x[fld]))ids.add(x[fld])
+ }
+ return [...ids].sort()
+}
+async function legacyPictures(id){
  if(!db||!id)return {};
  const obj=await read(photoKey(id))||{};
- return Object.fromEntries(['photo','bill'].filter(k=>typeof obj[k]==='string'&&obj[k].startsWith('data:image/jpeg;base64,')).map(k=>[k,obj[k]]))
+ return Object.fromEntries(Object.keys(picFields).filter(k=>validImage(obj[k])).map(k=>[k,obj[k]]))
 }
+async function getImage(ref,owner,auth){
+ const key=cacheKey(owner,ref);
+ const cached=db&&await read(key);
+ if(validImage(cached))return cached;
+ if(!auth||'git:'+auth.owner!==owner)throw Error('請重新連接 GitHub 以載入照片。');
+ if(!tasks.has(key))tasks.set(key,(async()=>{
+  const r=await api('/contents/'+fileFor(ref),null,false,auth);
+  const src=jpeg+(r.content||'').replace(/\s/g,'');
+  if(r.type!=='file'||!validImage(src))throw Error('照片格式無法讀取。');
+  if(db)await write(key,src).catch(()=>{});
+  return src
+ })().finally(()=>tasks.delete(key)));
+ return tasks.get(key)
+}
+async function getPictures(id){
+ const owner=activeKey,auth=session,item=s.stores.flatMap(t=>t.items).find(v=>v.id===id);
+ const result=await legacyPictures(id);
+ for(const [k,f] of Object.entries(picFields)){
+  if(!item||item[f]===undefined)continue;
+  delete result[k];
+  if(isRef(item[f]))try{result[k]=await getImage(item[f],owner,auth)}
+  catch{result[k+'Error']=true}
+ }
+ return result
+}
+async function stageImages(id,edits,pics,item){
+ const fields={};
+ const local=activeKey==='local',next=local?await legacyPictures(id):{};
+ for(const [k,fld] of Object.entries(picFields)){
+  if(!Object.hasOwn(edits,k))continue;
+  const file=edits[k],src=file?await compress(file):null;
+  if(src&&!validImage(src))throw Error('這張圖片無法儲存，請換一張照片。');
+  if(local){
+   if(src)next[k]=src;else delete next[k];
+   fields[fld]=undefined
+  }else{
+   const ref=src?uid():null;
+   if(ref)await write(cacheKey(activeKey,ref),src);
+   fields[fld]=ref
+  }
+ }
+ if(local)await write(photoKey(id),next);
+ return fields
+}
+async function offerLocalPhotos(){
+ if(!session||busy||lock||dirty)return toast('請先連接 GitHub 並完成清單同步。');
+ const owner=activeKey,base=s,updates=[];
+ const form=dlg.querySelector('form');
+ lock=true;form.inert=true;
+ try{
+  for(const store of s.stores)for(const x of store.items){
+   const old=await legacyPictures(x.id);
+   for(const [k,f] of Object.entries(picFields)){
+    if(old[k]&&x[f]===undefined)updates.push({x,k,f})
+   }
+  }
+ }catch{form.querySelector('.err').textContent='讀取本機照片失敗，請稍後再試。';return}
+ finally{lock=false;form.inert=false}
+ if(!updates.length){form.querySelector('.err').textContent='這台裝置目前沒有待補傳的商品照或收據。';return}
+ const count=updates.filter(u=>u.k==='photo').length;
+ sure('補傳本機照片','將 '+count+' 張商品照片與 '+(updates.length-count)+' 張收據補傳至 '+session.owner+'/my-travel-data。已有雲端照片的欄位會略過，Git 歷史可能保留舊照片。',async()=>{
+  if(s!==base||owner!==activeKey||!session||busy||dirty)throw Error('請重新確認清單狀態。');
+  lock=true;
+  const form=dlg.querySelector('form');form.inert=true;
+  try{
+   for(const u of updates){
+    u.ref=uid();const src=(await legacyPictures(u.x.id))[u.k];
+    if(!validImage(src))throw Error('找不到部分照片，請再次確認。');
+    await write(cacheKey(owner,u.ref),src)
+   }
+   for(const u of updates)u.x[u.f]=u.ref;
+   save();toast('照片已排入同步，請保持網頁開啟。')
+  }finally{form.inert=false;lock=false}
+ },'補傳')
+}
+let publishedImages=[];
+function hasMediaChanges(data){
+ return JSON.stringify(imageIds(data))!==JSON.stringify(publishedImages)
+}
+async function publishAlbum(data,encoded,repo){
+ const branch=repo.default_branch;
+ if(!/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(branch))throw Error('無法辨識儲存庫分支。');
+ const parent=await api('/git/ref/heads/'+branch);
+ const head=parent.object.sha,commit=await api('/git/commits/'+head);
+ const currentFile=await api('/contents/trip.json?ref='+head,null,true);
+ if((currentFile?.sha||'')!==rev)throw Error('雲端版本已變更，請先載入最新版本。');
+ const before=new Set(currentFile?imageIds(validate(JSON.parse(decodeData(currentFile.content)))):[]);
+ const after=new Set(imageIds(data)),entries=[];
+ const entry=(path,sha)=>({path,mode:'100644',type:'blob',sha});
+ const addBlob=async content=>(await api('/git/blobs',{content,encoding:'base64'})).sha;
+ for(const id of after){
+  if(before.has(id))continue;
+  const src=await read(cacheKey(activeKey,id));
+  if(!validImage(src))throw Error('有照片不在這台裝置，請重新選取或從原裝置同步。');
+  entries.push(entry(fileFor(id),await addBlob(src.slice(jpeg.length))))
+ }
+ for(const id of before)if(!after.has(id))entries.push(entry(fileFor(id),null));
+ const nextRev=await addBlob(encoded);
+ entries.push(entry('trip.json',nextRev));
+ const tree=await api('/git/trees',{base_tree:commit.tree.sha,tree:entries});
+ const child=await api('/git/commits',{message:'同步旅行清單與購物照片',tree:tree.sha,parents:[head]});
+ await privateOnly();
+ await api('/git/refs/heads/'+branch,{sha:child.sha,force:false});
+ return nextRev
+}
+
 async function drawPictures(card){
  const id=card.dataset.product;
  try{
-  const {photo,bill}=await getPictures(id);
+  const {photo,bill,photoError,billError}=await getPictures(id);
   if(!card.isConnected)return;
   if(photo){
    const cover=card.querySelector('.cover'),image=new Image();
@@ -298,6 +417,13 @@ async function drawPictures(card){
    cover.querySelector('.placeholder').replaceWith(image);
    cover.dataset.act='zoom';cover.title='放大商品照片';cover.setAttribute('aria-label','放大商品照片：'+card.querySelector('h3').textContent)
   }
+  if(photoError){
+   const cover=card.querySelector('.cover');
+   cover.dataset.act=session?'retryPics':'cloud';
+   cover.querySelector('.placeholder').textContent=session?'重試載入照片':'連接雲端看照片';
+   cover.setAttribute('aria-label',cover.querySelector('.placeholder').textContent);cover.title=cover.querySelector('.placeholder').textContent
+  }
+  if(billError)card.querySelector('.desc').insertAdjacentHTML('beforeend',btn(session?'retryPics':'cloud',session?'重試載入收據':'連接雲端看收據','bill','viewBill',id));
   if(bill)card.querySelector('.desc').insertAdjacentHTML('beforeend',btn('receipt','查看收據','bill','viewBill',id))
  }catch{toast('無法讀取本機照片，請重新開啟網頁。')}
 }
@@ -318,10 +444,11 @@ async function editProduct(x){
  let pics={};
  try{pics=await getPictures(id)}catch{return toast('無法讀取本機照片，請稍後再試')}
  if(s!==base||current()!==origin||tab!==1||dlg.open)return;
+ const note=activeKey==='local'?'尚未連接雲端，照片只存在此瀏覽器。':session?'儲存後，商品照片與收據會同步到 GitHub 私人儲存庫。':'照片會先存於本機，重新連接 GitHub 後自動同步。';
  const fields=picker('photo','拍照或選一張商品照片')+nameField('商品名稱',x)+
  '<div class="two qtyShop">'+field('數量','qty',x?.qty||1,'number','required min="1" max="99999" inputmode="numeric"')+choices('店家','shop',s.stores.map(t=>t.name),s.stores.indexOf(origin))+'</div>'+
  '<label>備註<textarea name="note" rows="2" maxlength="2000" placeholder="尺寸、顏色、預算…">'+esc(x?.note)+'</textarea></label>'+picker('bill','加收據照片')+
- '<p class="sub privacy">照片只存於這台裝置的瀏覽器，清單同步與匯出不含照片。</p><label class="row"><input type="checkbox" name="done" '+(x?.done?'checked':'')+'>已購買</label>';
+ '<p class="sub privacy">'+note+((pics.photoError||pics.billError)?' 部分照片尚未載入，未修改的照片會保留。':'')+'</p><label class="row"><input type="checkbox" name="done" '+(x?.done?'checked':'')+'>已購買</label>';
  const edits={};
  modal(x?'編輯商品':'新增商品',fields,async d=>{
   const target=s.stores[+d.shop],v={name:d.name,qty:+d.qty,note:d.note,done:!!d.done};
@@ -331,11 +458,10 @@ async function editProduct(x){
    if(!db)throw Error('此瀏覽器無法儲存照片，請改用一般模式。');
    lock=true;form.inert=true;
    try{
-    const next={...pics};
-    for(const [k,f] of Object.entries(edits)){if(f)next[k]=await compress(f);else delete next[k]}
-    await write(photoKey(id),next)
+    Object.assign(v,await stageImages(id,edits,pics,x))
    }finally{form.inert=false;lock=false}
   }
+  if(x)for(const f of Object.values(picFields))if(!Object.hasOwn(v,f)&&x[f]!==undefined)v[f]=x[f];
   if(x&&target!==origin)origin.items.splice(origin.items.indexOf(x),1);
   if(!x||target!==origin)target.items.push({id,...v});else Object.assign(x,v);
   storeID=target.id;save()
@@ -349,6 +475,7 @@ async function editProduct(x){
    if(url){const el=new Image();el.src=url;el.alt='';box.prepend(el)}
   }
   preview(pics[k]);
+  if(pics[k+'Error']){rm.hidden=false;box.querySelector('span').textContent=k==='photo'?'更換雲端商品照':'更換雲端收據'}
   input.onchange=()=>{const f=input.files[0];if(!f)return;edits[k]=f;const u=URL.createObjectURL(f);previews.add(u);preview(u)};
   rm.onclick=()=>{edits[k]=null;input.value='';preview(null)}
  }
@@ -501,6 +628,8 @@ case 'store':storeID=id;render();break;
 case 'shopEdit':editStore(f(s.stores));break;
 case 'product':editProduct(product);break;
 case 'buy':product.done=!product.done;save();break;
+case 'retryPics':render();break;
+case 'migratePics':offerLocalPhotos();break;
 case 'zoom':case 'receipt':showPicture(product,b.dataset.act==='zoom'?'photo':'bill').catch(()=>toast('照片無法讀取'));break;
 case 'dates':dates();break;
 case 'day':day=+id;render();break;
@@ -528,7 +657,7 @@ let el=$('#cloud');el.innerHTML=I('cloud',22);el.title=syncLabel();el.setAttribu
 let flag=diskError||err?'bad':busy||session&&dirty||activeKey!=='local'&&!session?'wait':session?'good':'';
 if(flag)el.setAttribute('data-flag',flag);else el.removeAttribute('data-flag')
 }
-function record(){return {data:s,rev,dirty}}
+function record(){return {data:s,rev,dirty,publishedImages}}
 async function persist(){try{await write(activeKey,record());diskError=false}catch{diskError=true;toast('無法儲存，請保留網頁並匯出備份')}statusBar()}
 function save(){changed++;dirty=true;persist();render();clearTimeout(syncTimer);if(session)syncTimer=setTimeout(sync,650)}
 function validate(data){
@@ -539,31 +668,40 @@ let copy=cloudCopy(s),a=document.createElement('a');a.href=URL.createObjectURL(n
 }catch(ex){$('.err').textContent='備份未完成。'+ex.message}}
 const encodeData=s=>btoa(Array.from(new TextEncoder().encode(s),n=>String.fromCharCode(n)).join('')),decodeData=b=>new TextDecoder().decode(Uint8Array.from(atob(b),v=>v.charCodeAt(0)));
 async function api(path='',body,optional=false,auth=session){
-if(body&&path!=='/contents/trip.json')throw Error('僅允許同步清單');if(!auth)throw Error('請先重新連接 GitHub。');
+let method='GET';
+if(body){
+ if(path==='/contents/trip.json')method='PUT';
+ else if(['/git/blobs','/git/trees','/git/commits'].includes(path))method='POST';
+ else if(/^\/git\/refs\/heads\/[a-z0-9_-][a-z0-9_.-]*$/i.test(path)&&body.force===false)method='PATCH';
+ else throw Error('不支援的同步路徑。')
+}
+if(!auth)throw Error('請先重新連接 GitHub。');
 if(!/^[a-z0-9-]+$/i.test(auth.owner))throw Error('請確認 GitHub 帳號名稱。');
 let resp;
-try{resp=await fetch('https://api.github.com/repos/'+auth.owner+'/my-travel-data'+path,{method:body?'PUT':'GET',headers:{Authorization:'Bearer '+auth.token,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)})}catch{throw Error('目前連不到 GitHub，請檢查網路後重試。')}
+try{resp=await fetch('https://api.github.com/repos/'+auth.owner+'/my-travel-data'+path,{method,headers:{Authorization:'Bearer '+auth.token,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)})}catch{throw Error('目前連不到 GitHub，請檢查網路後重試。')}
 if(resp.status===404&&optional)return null;
 if(!resp.ok)throw Error(({401:'權杖無效或已過期，請重新連接。',403:'請確認權杖有 Contents 讀寫權限，或稍後再試。',404:'找不到私人儲存庫或無權限，請檢查帳號和授權。',409:'雲端版本已變更，請先載入最新版本。',422:'寫入衝突，請檢查雲端版本。'})[resp.status]||'GitHub 暫時無法使用（'+resp.status+'）');
 return resp.json()}
-async function privateOnly(auth=session){let info=await api('',null,false,auth);if(info.private!==true||info.visibility!=='private')throw Error('為保護隱私，僅能使用 Private 私人儲存庫。');if(info.archived||info.disabled)throw Error('這個儲存庫已停用或封存。')}
+async function privateOnly(auth=session){let info=await api('',null,false,auth);if(info.private!==true||info.visibility!=='private')throw Error('為保護隱私，僅能使用 Private 私人儲存庫。');if(info.archived||info.disabled)throw Error('這個儲存庫已停用或封存。');return info}
 async function remote(auth=session){let f=await api('/contents/trip.json',null,true,auth);if(!f)return null;if(!f.content)throw Error('無法讀取資料檔，請先檢查雲端版本。');return {data:validate(JSON.parse(decodeData(f.content))),rev:f.sha,dirty:false}}
 function cloudCopy(data){
 validate(data);
 const take=(x,fields)=>Object.fromEntries(fields.split(' ').map(k=>[k,x[k]]));
-let d={v:1,tripTitle:tripTitle(data),start:data.start,pack:data.pack.map(x=>take(x,'id b c name carry done')),days:data.days.map(a=>a.map(x=>take(x,'id name note time stay ride url'))),stores:data.stores.map(t=>({id:t.id,name:t.name,items:t.items.map(x=>take(x,'id name qty note done'))}))};
+let d={v:1,tripTitle:tripTitle(data),start:data.start,pack:data.pack.map(x=>take(x,'id b c name carry done')),days:data.days.map(a=>a.map(x=>take(x,'id name note time stay ride url'))),stores:data.stores.map(t=>({id:t.id,name:t.name,items:t.items.map(x=>{const o=take(x,'id name qty note done');for(const f of Object.values(picFields)){if(isRef(x[f])||x[f]===null)o[f]=x[f]}return o})}))};
 if(/data:image\//i.test(JSON.stringify(d)))throw Error('請只在清單內輸入文字。');return d}
 async function sync(){
 if(!session||busy||lock)return;clearTimeout(syncTimer);
 if(!dirty)return refresh();
 busy=true;err='';statusBar();let marker=changed,copy=structuredClone(s);
 try{
-await privateOnly();let json=encodeData(JSON.stringify(cloudCopy(copy)));if(json.length>1300000)throw Error('清單超過容量，請匯出備份後精簡。');
+const repo=await privateOnly();let json=encodeData(JSON.stringify(cloudCopy(copy)));if(json.length>1300000)throw Error('清單超過容量，請匯出備份後精簡。');
+if(hasMediaChanges(copy)){rev=await publishAlbum(copy,json,repo)}else{
 let r=await api('/contents/trip.json',{message:'更新旅行資料',content:json,...(rev?{sha:rev}:{})});
-rev=r.content.sha;dirty=marker!==changed;await persist()
+rev=r.content.sha}
+publishedImages=imageIds(copy);dirty=marker!==changed;await persist()
 }catch(ex){err=ex.message;toast(err)}finally{busy=false;statusBar();if(!err&&dirty)setTimeout(sync,400)}
 }
-async function adopt(data){s=data.data;rev=data.rev;dirty=data.dirty;day=Math.min(day,s.days.length-1);storeID=current()?.id;undo=null;$('#toast').textContent='';err='';await persist();render()}
+async function adopt(data){s=data.data;rev=data.rev;dirty=data.dirty;publishedImages=data.publishedImages||(!dirty?imageIds(s):[]);day=Math.min(day,s.days.length-1);storeID=current()?.id;undo=null;$('#toast').textContent='';err='';await persist();render()}
 async function refresh(force=false){
 if(force&&busy)throw Error('同步尚未完成，請稍後再試。');if(!session||busy||(!force&&(dirty||dlg.open||drag)))return;
 let marker=changed;busy=true;statusBar();
@@ -586,13 +724,13 @@ async function disconnect(){if(busy)return;session=null;try{sessionStorage.remov
 function cloudDialog(){
 let owner=activeKey.startsWith('git:')?activeKey.slice(4):location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
 let tools='<div class="two">'+btn('export','匯出清單備份','','secondary')+btn('import','匯入清單備份','','secondary')+'</div><input hidden style="display:none" type="file" id="restoreFile" accept=".json">';
-let intro='<p class="sub">'+esc(syncLabel())+'。連接 GitHub 後，旅行主題、清單與每日行程會同步到私人儲存庫。商品與收據照片只留在此瀏覽器，不含在清單備份中。</p>';
+let intro='<p class="sub">'+esc(syncLabel())+'。連接 GitHub 後，旅行主題、清單與每日行程會同步到私人儲存庫。新商品照和收據會一起同步。舊照片請在原裝置補傳。移除照片後，Git 歷史仍可能保留副本。匯出的清單不含影像檔。</p>';
 let help='<details '+(!session?'open':'')+'><summary>GitHub 同步設定</summary><ol class="sub"><li>在 GitHub 確認 <b>my-travel-data</b> 已設為 Private。若已有此儲存庫，不必再建立。</li><li>建立 <a href="https://github.com/settings/personal-access-tokens/new?name=My%20Travel&contents=write" target="_blank" rel="noopener">Fine-grained token</a>，在 Only select repositories 只選 my-travel-data，將 Contents 設為 Read and write。</li><li>在下方輸入帳號和權杖。權杖只供此分頁使用，關閉後請重新連接。請勿把權杖傳給他人或貼進程式碼。</li></ol></details>';
 let info='<p class="sub">登入時優先載入已有的雲端資料，本機清單會分開保留。切換裝置時請連接同一個 GitHub 帳號。</p>';
 let account=activeKey!=='local'?'<div class="note">'+esc(owner)+'/my-travel-data<br>'+(busy?'同步中…':dirty?'有尚未同步的變更':session?'已連接':'請重新輸入權杖以繼續同步')+'</div>':'';
 modal('資料與雲端同步',account+(err?'<p class="errText">'+esc(err)+'</p>':'')+(session?'<div class="two">'+btn('sync','立即同步','cloud','secondary')+btn('pull','載入雲端版本','','secondary')+'</div>'+btn('restore','還原本機衝突備份','','plain'):'')+intro+
 (!session||err?help+field('GitHub 帳號','owner',owner,'text','required autocomplete="username" placeholder="GitHub username"')+field('私人儲存庫權杖','token','','password','required autocomplete="off" placeholder="github_pat_…"')+'<label class="row"><input type="checkbox" name="allow">雲端尚無資料時，允許上傳目前清單</label>':'')+
-info+tools+(activeKey!=='local'?btn('disconnect','中斷連接並切回本機清單','','plain'):''),!session||err?connect:null,null,'連接 GitHub');
+info+(session?btn('migratePics','補傳本機照片','camera','secondary'):'')+tools+(activeKey!=='local'?btn('disconnect','中斷連接並切回本機清單','','plain'):''),!session||err?connect:null,null,'連接 GitHub');
 $('#restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{
 let archive=JSON.parse(await f.text()),d=cloudCopy(archive.data);
 sure('匯入清單備份','會取代目前的主題、清單與行程。已連接 GitHub 時也會同步更新。',()=>{s=d;day=0;storeID=null;save()},'匯入')
@@ -601,7 +739,7 @@ async function start(){
 updateClock();setInterval(updateClock,15000);
 let m;try{m=localStorage.getItem('travel-mode')}catch{}setTheme(m?m==='dark':matchMedia('(prefers-color-scheme:dark)').matches);
 try{db=await openDB();activeKey=await read('last')||'local';let cache=await read(activeKey);
-if(cache){s=validate(cache.data);rev=cache.rev;dirty=cache.dirty}else{s=initial();await persist()}
+if(cache){s=validate(cache.data);rev=cache.rev;dirty=cache.dirty;publishedImages=cache.publishedImages||(!dirty?imageIds(s):[])}else{s=initial();await persist()}
 try{let a=JSON.parse(sessionStorage.getItem('tripAuth'));if(a&&'git:'+a.owner===activeKey)session=a}catch{}
 }catch{diskError=true;s=initial();toast('瀏覽器不允許儲存，請改用一般模式開啟網頁。')}
 render();if(session)sync()}
