@@ -113,6 +113,13 @@ dialog.zoom{width:min(96%,820px);margin:auto}.zoom form{padding:12px 14px 18px}.
 }
 @media(max-width:350px){.tripPair{grid-template-columns:1fr}.tripStrip .travelSwitch{min-width:58px}}
 
+
+.railBtn,.qrChoose{width:100%;border-radius:12px;min-height:46px}
+.railBtn{margin-top:13px}
+form .qrChoose{display:grid;place-items:center;position:relative;overflow:hidden;cursor:pointer}
+.qrChoose input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}
+.qrChoose:focus-within{outline:2px solid var(--on)}
+#qrPic{width:min(100%,400px,53dvh);margin:auto;image-rendering:pixelated;background:white}
 </style></head>
 
 <body>
@@ -225,6 +232,7 @@ dialog.zoom{width:min(96%,820px);margin:auto}.zoom form{padding:12px 14px 18px}.
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], uid=()=>crypto.randomUUID(), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={
+qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4m-7 3h1m5-6h1m-2 7h2',
 bag:'M5 21a2 2 0 0 1-2-2v-8a9 9 0 0 1 18 0v8a2 2 0 0 1-2 2ZM7 21v-6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6M9 8h6',
 shop:'M3 7h18l-1 14H4ZM8 10V6a4 4 0 0 1 8 0v4',
 map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3ZM9 2v17m6-14v17',
@@ -534,10 +542,91 @@ Object.assign(icons,{
  pass:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM15 5v2m0 4v2m0 4v2',
  arrowTrip:'M3 12h18m-6-6 6 6-6 6'
 });
+function locateCode(bytes,w,h){
+ const dark=(x,y)=>bytes[4*(y*w+x)+1]<128;
+ const marks=[];
+ for(let y=0;y<h;y++){
+  const runs=[];let begin=0;
+  for(let x=1;x<=w;x++){
+   if(x<w&&dark(x,y)===dark(begin,y))continue;
+   runs.push(x-begin);begin=x;
+   if(runs.length<5||!dark(x-1,y))continue;
+   const a=runs.slice(-5),m=a.reduce((n,v)=>n+v,0)/7;
+   if(m<1||a.some((n,i)=>Math.abs(n/m-(i===2?3:1))>.58))continue;
+   const cx=Math.floor(x-3.5*m);
+   let t=y,b=y;
+   while(t>0&&dark(cx,t-1)&&y-t<4*m)t--;
+   while(b<h-1&&dark(cx,b+1)&&b-y<4*m)b++;
+   if(Math.abs((b-t+1)/m-3)>.6)continue;
+   const cy=(t+b+1)/2,mid=x-3.5*m;
+   if(cy<3.4*m||cy+3.4*m>h||marks.some(p=>Math.abs(p.x-mid)<m&&Math.abs(p.y-cy)<m))continue;
+   let ok=true;
+   for(let i=-3;i<=3&&ok;i++)for(let j=-3;j<=3;j++){
+    if(dark(Math.floor(mid+i*m),Math.floor(cy+j*m))!==(Math.max(Math.abs(i),Math.abs(j))!==2)){ok=false;break}
+   }
+   if(ok)marks.push({x:mid,y:cy,m});
+   if(marks.length>60)return null
+  }
+ }
+ const found=[];
+ for(const a of marks)for(const b of marks){
+  const dx=b.x-a.x,m=a.m;
+  if(dx<13*m||Math.abs(a.y-b.y)>m||Math.abs(b.m-m)>.18*m)continue;
+  if(!marks.some(c=>Math.abs(c.x-a.x)<m&&Math.abs(c.y-a.y-dx)<m&&Math.abs(c.m-m)<.18*m))continue;
+  const x=Math.round(a.x-3.5*m),y=Math.round(a.y-3.5*m),n=Math.round(dx+7*m);
+  if(x>=0&&y>=0&&x+n<=w&&y+n<=h)found.push({x,y,n});
+ }
+ return found.length===1?found[0]:null
+}
+async function extractTicketCode(file){
+ const url=URL.createObjectURL(file),im=new Image();
+ try{
+  im.src=url;await im.decode();
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  const r=Math.min(1,3200/Math.max(im.width,im.height));
+  const w=canvas.width=Math.round(im.width*r),h=canvas.height=Math.round(im.height*r);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0,w,h);
+  const p=locateCode(ctx.getImageData(0,0,w,h).data,w,h);
+  if(!p)throw Error('請裁切成只包含一個正向 QR 碼的清晰截圖，再試一次。');
+  const out=document.createElement('canvas'),c=out.getContext('2d');
+  const n=Math.min(p.n,800),pad=Math.ceil(n*.2);
+  out.width=out.height=n+2*pad;c.fillStyle='white';c.fillRect(0,0,out.width,out.height);
+  c.drawImage(canvas,p.x,p.y,p.n,p.n,pad,pad,n,n);
+  const pixels=c.getImageData(0,0,out.width,out.height);
+  for(let i=0;i<pixels.data.length;i+=4)pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=pixels.data[i+1]<128?0:255;
+  c.putImageData(pixels,0,0);
+  const code=out.toDataURL('image/png').split(',')[1];
+  if(!validRailQr(code))throw Error('圖片過大，請縮小後再試。');
+  return code
+ }finally{URL.revokeObjectURL(url)}
+}
+function validRailQr(v){return typeof v==='string'&&v.length<=190000&&/^iVBORw0KGgo[A-Za-z0-9+/]+=*$/.test(v)}
+function railQr(x){
+ let code=x.qr||'',pendingRead=false;
+ modal(x.number||'車票 QR 碼','<div class="sub">'+esc(x.date+'　'+x.depart+'　'+x.from+' → '+x.to)+'</div>'+
+ '<img id="qrPic" alt="取票 QR 碼" hidden><label class="secondary qrChoose"><span></span><input type="file" accept="image/*"></label>'+
+ '<p class="sub">請選只有一個 QR 碼的正向截圖。確認預覽和班次相符再儲存。只儲存擷取的圖碼，已連線時會同步至私人 GitHub，舊版可能留在歷史紀錄。</p>',
+ ()=>{if(pendingRead||!code)throw Error('請先選取車票截圖。');if(code===x.qr)return;
+ if(s.transit.some(t=>t!==x&&t.qr===code))throw Error('這張圖碼已用在其他班次，請確認。');
+ const old=x.qr;x.qr=code;
+ if(encodeData(JSON.stringify(cloudCopy(s))).length>1300000){x.qr=old;throw Error('容量不足，請先縮小截圖。')}
+ save()},x.qr?()=>{dlg.close();let old=x.qr,base=s;delete x.qr;save();toast('已移除 QR 碼',()=>{if(s===base&&!x.qr){x.qr=old;save()}})}:null);
+ const pic=$('#qrPic'),picker=$('.qrChoose input'),action=dlg.querySelector('[type=submit]'),msg=dlg.querySelector('.err');
+ function preview(){pic.hidden=!code;if(code)pic.src='data:image/png;base64,'+code;$('.qrChoose span').textContent=code?'更換車票截圖':'選擇車票截圖';action.textContent=code===x.qr?'完成':'儲存';action.disabled=!code}
+ preview();
+ picker.onchange=async()=>{
+  const f=picker.files[0];if(!f)return;
+  pendingRead=true;action.disabled=picker.disabled=true;msg.textContent='正在擷取…';
+  try{const result=await extractTicketCode(f);if(!pic.isConnected)return;code=result;msg.textContent='';preview()}
+  catch(e){msg.textContent=e.message||'無法讀取圖片'}
+  finally{pendingRead=false;picker.disabled=false;picker.value='';action.disabled=!code}
+ }
+}
+
 function validBooking(x){
  const date=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
  const time=v=>typeof v==='string'&&(!v||/^([01]\d|2[0-3]):[0-5]\d$/.test(v));
- return x&&Number.isInteger(x.mode)&&!!transitTypes[x.mode]&&date(x.date)&&date(x.endDate)&&time(x.depart)&&time(x.arrive)&&
+ return x&&(x.qr===undefined||validRailQr(x.qr))&&Number.isInteger(x.mode)&&!!transitTypes[x.mode]&&date(x.date)&&date(x.endDate)&&time(x.depart)&&time(x.arrive)&&
   ['number','from','to','seat','note'].every(k=>typeof x[k]==='string'&&x[k].length<=(k==='note'?2000:100))&&!!x.from.trim()&&!!x.to.trim()
 }
 function tripDayLabel(date){
@@ -552,7 +641,7 @@ function ticketHtml(x){
   '<strong>'+esc(x.number)+'</strong></div>'+btn('ticketEdit','','edit','icon',x.id,'編輯交通 '+x.from+' 到 '+x.to)+'</div>'+
   '<div class="ticketLine">'+side(x.depart,x.from)+I('arrowTrip',23)+side(x.arrive,x.to,extra)+'</div>'+
   (x.seat||x.note?'<div class="ticketFoot">'+(x.seat?'<div class="row">'+I('pass',17)+'<b>'+esc(x.seat)+'</b></div>':'')+
-   (x.note?'<div class="notes sub">'+esc(x.note)+'</div>':'')+'</div>':'')+'</article>'
+   (x.note?'<div class="notes sub">'+esc(x.note)+'</div>':'')+'</div>':'')+(x.mode===1||x.qr?btn('railQr',x.qr?'顯示取票 QR 碼':'加入車票 QR 碼','qr','secondary railBtn',x.id):'')+'</article>'
 }
 function ticketsPanel(){
  const key=x=>x.date+(x.depart||'99:99');
@@ -735,6 +824,7 @@ case 'migratePics':offerLocalPhotos();break;
 case 'zoom':case 'receipt':showPicture(product,b.dataset.act==='zoom'?'photo':'bill').catch(()=>toast('照片無法讀取'));break;
 case 'dates':dates();break;
 case 'transit':transitOpen=true;render();break;
+case 'railQr':railQr(f(s.transit));break;
 case 'ticketEdit':editBooking(f(s.transit));break;
 case 'day':transitOpen=false;day=+id;render();break;
 case 'more':if(s.days.length>=365)return toast('單趟最多 365 天');transitOpen=false;s.days.push([]);day=s.days.length-1;save();break;
@@ -769,7 +859,7 @@ async function persist(){try{await write(activeKey,record());diskError=false}cat
 function save(){changed++;dirty=true;persist();render();clearTimeout(syncTimer);if(session)syncTimer=setTimeout(sync,650)}
 function validate(data){
 const id=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v),str=v=>typeof v==='string',base=x=>id(x.id)&&str(x.name),int=v=>Number.isInteger(v)&&v>=0;
-if(![1,2].includes(data?.v)||((data.v===2||data.transit!==undefined)&&(!Array.isArray(data.transit)||!data.transit.every(x=>x&&id(x.id)&&validBooking(x))))||!/^\d{4}-\d\d-\d\d$/.test(data.start)||!Number.isFinite(Date.parse(data.start))||!Array.isArray(data.pack)||!data.pack.every(x=>base(x)&&[0,1].includes(x.b)&&int(x.c)&&x.c<5)||!Array.isArray(data.stores)||!data.stores.every(t=>base(t)&&Array.isArray(t.items)&&t.items.every(x=>base(x)&&int(x.qty)))||!Array.isArray(data.days)||!data.days.length||data.days.length>365||!data.days.every(a=>Array.isArray(a)&&a.every(x=>base(x)&&int(x.stay)&&int(x.ride)&&str(x.time)&&(!x.time||/^\d\d:\d\d$/.test(x.time)))))throw Error('資料格式不符，已保留原本內容');return data}
+if(![1,2,3].includes(data?.v)||((data.v>=2||data.transit!==undefined)&&(!Array.isArray(data.transit)||!data.transit.every(x=>x&&id(x.id)&&validBooking(x))))||!/^\d{4}-\d\d-\d\d$/.test(data.start)||!Number.isFinite(Date.parse(data.start))||!Array.isArray(data.pack)||!data.pack.every(x=>base(x)&&[0,1].includes(x.b)&&int(x.c)&&x.c<5)||!Array.isArray(data.stores)||!data.stores.every(t=>base(t)&&Array.isArray(t.items)&&t.items.every(x=>base(x)&&int(x.qty)))||!Array.isArray(data.days)||!data.days.length||data.days.length>365||!data.days.every(a=>Array.isArray(a)&&a.every(x=>base(x)&&int(x.stay)&&int(x.ride)&&str(x.time)&&(!x.time||/^\d\d:\d\d$/.test(x.time)))))throw Error('資料格式不符，已保留原本內容');return data}
 async function exportFile(){try{
 let copy=cloudCopy(s),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({data:copy})],{type:'application/json'}));a.download='my-travel-'+iso(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }catch(ex){$('.err').textContent='備份未完成。'+ex.message}}
@@ -898,8 +988,8 @@ validate(data);
 const take=(x,fields)=>Object.fromEntries(fields.split(' ').map(k=>[k,x[k]]));
 let d={v:1,tripTitle:tripTitle(data),start:data.start,pack:data.pack.map(x=>take(x,'id b c name carry done')),days:data.days.map(a=>a.map(x=>take(x,'id name note time stay ride url'))),stores:data.stores.map(t=>({id:t.id,name:t.name,items:t.items.map(x=>{const o=take(x,'id name qty note done');for(const f of Object.values(picFields)){if(isRef(x[f])||x[f]===null)o[f]=x[f]}return o})}))};
 if(data.transit?.length){
- d.v=2;
- d.transit=data.transit.map(x=>take(x,'id mode date endDate number from to depart arrive seat note'))
+ d.v=data.transit.some(t=>t.qr)?3:2;
+ d.transit=data.transit.map(x=>take(x,'id mode date endDate number from to depart arrive seat note qr'))
 }
 if(/data:image\//i.test(JSON.stringify(d)))throw Error('請只在清單內輸入文字。');return d}
 async function sync(){
@@ -945,7 +1035,7 @@ async function disconnect(){
 function cloudDialog(){
 let owner=activeKey.startsWith('git:')?activeKey.slice(4):location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
 let tools='<div class="two">'+btn('export','匯出清單備份','','secondary')+btn('import','匯入清單備份','','secondary')+'</div><input hidden style="display:none" type="file" id="restoreFile" accept=".json">';
-let intro='<p class="sub">'+esc(syncLabel())+'。連接 GitHub 後，旅行主題、清單、交通班次與每日行程會同步到私人儲存庫。新商品照和收據會一起同步。舊照片請在原裝置補傳。移除照片後，Git 歷史仍可能保留副本。匯出的清單不含影像檔。</p>';
+let intro='<p class="sub">'+esc(syncLabel())+'。連接 GitHub 後，旅行主題、清單、交通班次與每日行程會同步到私人儲存庫。新商品照和收據會一起同步。舊照片請在原裝置補傳。移除照片後，Git 歷史仍可能保留副本。匯出的清單含車票 QR 碼，不含商品及收據照片，請妥善保管。</p>';
 let help='<details><summary>GitHub 同步設定</summary><ol class="sub"><li>在 GitHub 確認 <b>my-travel-data</b> 已設為 Private。若已有此儲存庫，不必再建立。</li><li>建立 <a href="https://github.com/settings/personal-access-tokens/new?name=My%20Travel&contents=write" target="_blank" rel="noopener">Fine-grained token</a>，在 Only select repositories 只選 my-travel-data，將 Contents 設為 Read and write。</li><li>在下方輸入帳號和權杖。勾選記住裝置後，下次用同一個瀏覽器開啟就會自動同步。請勿把權杖傳給他人或貼進程式碼。</li></ol></details>';
 let info='<p class="sub">登入時優先載入已有的雲端資料，本機清單會分開保留。切換裝置時請連接同一個 GitHub 帳號。</p>';
 let account=activeKey!=='local'?'<div class="note">'+esc(owner)+'/my-travel-data<br>'+(busy?'同步中…':dirty?'有尚未同步的變更':session?'已連接':'請重新輸入權杖以繼續同步')+'</div>':'';
