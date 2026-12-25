@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>北海道</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#007d74">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="北海道">
+<link rel="apple-touch-icon" sizes="180x180" href="/my-travel/snow-flight-180.png">
+<link rel="apple-touch-icon" sizes="120x120" href="/my-travel/snow-flight-120.png">
+<link rel="manifest" href="/my-travel/hokkaido-v9.json">
+<link rel="icon" type="image/png" sizes="64x64" href="/my-travel/favicon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/my-travel/hokkaido.png">
+<script>
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) location.replace('/my-travel/');
+</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#eff9f7;--card:white;--fg:#143d40;--note:#4b686c;--accent:#007d74;--line:#d9ebe9}
+@media(prefers-color-scheme:dark){:root{--bg:#0d2124;--card:#193235;--fg:#f3fcfb;--note:#bbd4d2;--accent:#70e2d0;--line:#2c4b4d}}
+body{margin:0;display:grid;place-items:center;min-height:100svh;padding:24px 16px;background:var(--bg);font:17px/1.55 system-ui,"PingFang TC",sans-serif;color:var(--fg)}
+main{max-width:414px;width:100%;background:var(--card);padding:28px 22px;border-radius:26px;box-shadow:0 14px 44px #00484212;text-align:center}
+img{border-radius:23%;display:block;margin:auto;box-shadow:0 6px 18px #00484222}
+h1{font-size:26px;margin:10px auto 0}h2{margin:4px 0 20px;font-size:16px;font-weight:500;color:var(--note)}
+ol{list-style:none;counter-reset:steps;padding:0;margin:0;text-align:left}
+li{display:flex;align-items:start;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+li:before{counter-increment:steps;content:counter(steps);flex:none;color:var(--accent);background:var(--bg);border-radius:50%;font-weight:700;text-align:center;width:28px;line-height:28px}
+svg{vertical-align:-4px;color:var(--accent)}p{font-size:14px;text-align:left;color:var(--note);margin:6px 0 18px}
+a{display:block;color:#3a2500;background:#ffb443;padding:12px;border-radius:14px;font-weight:700;text-decoration:none}
+</style></head>
+<body><main>
+<img src="/my-travel/snow-flight-180.png" width="100" height="100" alt="雪山與白色飛機">
+<h1>北海道</h1><h2>將「我的旅行」加入 iPhone 主畫面</h2>
+<ol>
+<li><span>在 Safari 的這一頁點「分享」<svg width="21" height="23" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V2m-5 5 5-5 5 5M7 11H3v13h18V11h-4"/></svg>。</span></li>
+<li><span>選「加入主畫面」，開啟「打開為網頁 App」。</span></li>
+<li><span>確認預覽是上方的飛機圖示，再點「加入」。</span></li>
+</ol>
+<p>先保留舊圖示。從新圖示開啟後，若提示連線，請重新連接 GitHub，確認清單和照片都已同步。</p>
+<a href="/my-travel/">直接開啟我的旅行</a>
+</main></body></html>
