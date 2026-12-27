@@ -679,11 +679,18 @@ function editBooking(x){
  start.onchange=()=>{if(!end.value||end.value===before)end.value=start.value;before=start.value}
 }
 
+let followToday=false;
+function localTripIndex(start,length,today){
+ const n=(Date.parse(today)-Date.parse(start))/86400000;
+ return Number.isInteger(n)&&n>=0&&n<length?n:-1;
+}
 function plan(){
+const todayIndex=localTripIndex(s.start,s.days.length,iso(new Date()));
+if(followToday&&todayIndex>=0)day=todayIndex;
 let a=s.days[day],times=calc(a);
 const top='<div class="bar card pad"><div class="row grow">'+I('calendar',23)+'<b>'+s.start.replaceAll('-','/')+' 出發 · '+s.days.length+' 天</b></div>'+btn('dates','設定','edit','secondary')+'</div><div class="tripStrip">'+btn('transit','交通','train','pill travelSwitch'+(transitOpen?' active':''))+'<div class="scroller">'+s.days.map((_,i)=>btn('day','Day '+(i+1)+'<span>'+dateAt(i).slice(5).replace('-','/')+' 週'+'日一二三四五六'[new Date(dateAt(i)+'T12:00:00').getDay()]+'</span>','','pill day '+(!transitOpen&&day===i?'active':''),i)).join('')+btn('more','加一天','plus','pill add')+'</div></div>';
 if(transitOpen)return top+ticketsPanel();
-return top+'<div class="bar toolbar"><h2>Day '+(day+1)+' 行程</h2>'+btn('stop','新增景點','plus','primary')+'</div>'+
+return top+'<div class="bar toolbar"><h2>Day '+(day+1)+' 行程'+(todayIndex===day?' · 今天':'')+'</h2>'+btn('stop','新增景點','plus','primary')+'</div>'+
 (a.length>1?'<p class="sortTip">長按景點卡片，拖曳調整順序</p>':'')+
 (!a.length?'<div class="empty card">'+I('map',40)+'<h3>第一站想去哪裡？</h3><p class="sub">加入景點，自動推算下一站抵達時間。</p></div>':a.map((x,i)=>{
 let {start,clash}=times[i],after=a[i+1],url=maps(x.url)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.name);
@@ -712,7 +719,7 @@ function editStop(x){let a=s.days[day],pos=x?a.indexOf(x):a.length,prev=a[pos-1]
 modal(x?'編輯景點':'新增景點',nameField('景點名稱',x)+field('日期','date',dateAt(day),'date','required min="'+s.start+'" max="'+dateAt(s.days.length-1)+'"')+'<div class="two">'+field('抵達時間（選填）','time',x?.time||'','time')+field('停留分鐘','stay',x?.stay??60,'number','required min="0" max="1440" inputmode="numeric"')+'</div><div class="sub">時間留空會自動推算，目前預估 '+hh(auto)+'。</div>'+field('Google 地圖網址','url',x?.url,'url','placeholder="https://maps.app.goo.gl/…" maxlength="2000"')+notes(x),d=>{
 if(d.url&&!maps(d.url))throw Error('請填入有效的 Google 地圖 HTTPS 網址。');
 let n=s.days.findIndex((_,i)=>dateAt(i)===d.date);if(n<0)throw Error('日期不在行程內，請先調整天數。');
-let data={name:d.name,time:d.time,stay:+d.stay,note:d.note,url:d.url};if(!x)s.days[n].push({id:uid(),ride:15,...data});else{Object.assign(x,data);if(n!==day){a.splice(pos,1);s.days[n].push(x)}}day=n;save()
+let data={name:d.name,time:d.time,stay:+d.stay,note:d.note,url:d.url};if(!x)s.days[n].push({id:uid(),ride:15,...data});else{Object.assign(x,data);if(n!==day){a.splice(pos,1);s.days[n].push(x)}}followToday=false;day=n;save()
 },x?()=>{dlg.close();remove(a,x,'已刪除景點')}:null)}
 function dates(){modal('設定行程',field('出發日','start',s.start,'date','required min="1900-01-01" max="9998-12-31"')+field('旅行天數','days',s.days.length,'number','required min="1" max="365" inputmode="numeric"')+'<p class="sub">更改出發日會平移每日景點。已登記的交通班次保留原訂日期。</p>',d=>{
 if(s.days.slice(+d.days).some(a=>a.length))throw Error('即將移除的日期還有景點，請先移動或刪除。');s.start=d.start;s.days=Array.from({length:+d.days},(_,i)=>s.days[i]||[]);day=Math.min(day,s.days.length-1);save()})}
@@ -806,7 +813,9 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
 let b=e.target.closest('[data-act]');if(!b||!s||lock)return;let id=b.dataset.id,f=a=>a?.find(x=>x.id===id),item=f(s.pack),product=f(current()?.items),stop=f(s.days[day]);
 switch(b.dataset.act){
-case 'tab':tab=+id;render();scrollTo(0,0);break;
+case 'tab':tab=+id;
+ if(tab===2){followToday=true;transitOpen=false}
+ render();scrollTo(0,0);break;
 case 'bag':bag=+id;render();break;
 case 'tick':item.done=!item.done;save();break;
 case 'pack':editPack(item);break;
@@ -823,11 +832,11 @@ case 'retryPics':render();break;
 case 'migratePics':offerLocalPhotos();break;
 case 'zoom':case 'receipt':showPicture(product,b.dataset.act==='zoom'?'photo':'bill').catch(()=>toast('照片無法讀取'));break;
 case 'dates':dates();break;
-case 'transit':transitOpen=true;render();break;
+case 'transit':followToday=false;transitOpen=true;render();break;
 case 'railQr':railQr(f(s.transit));break;
 case 'ticketEdit':editBooking(f(s.transit));break;
-case 'day':transitOpen=false;day=+id;render();break;
-case 'more':if(s.days.length>=365)return toast('單趟最多 365 天');transitOpen=false;s.days.push([]);day=s.days.length-1;save();break;
+case 'day':followToday=false;transitOpen=false;day=+id;render();break;
+case 'more':followToday=false;if(s.days.length>=365)return toast('單趟最多 365 天');transitOpen=false;s.days.push([]);day=s.days.length-1;save();break;
 case 'stop':editStop(stop);break;
 case 'ride':modal('設定交通時間',field('前往下一站的分鐘數','ride',stop.ride,'number','min="0" max="1440" required inputmode="numeric"'),d=>{stop.ride=+d.ride;save()});break;
 case 'renameTrip':editTitle();break;
