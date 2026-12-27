@@ -680,15 +680,25 @@ function editBooking(x){
 }
 
 let followToday=false;
-function localTripIndex(start,length,today){
- const n=(Date.parse(today)-Date.parse(start))/86400000;
- return Number.isInteger(n)&&n>=0&&n<length?n:-1;
+function refreshPlanDate(){
+ if(!s||tab!==2||document.hidden||dlg.open||drag||lock)return;
+ const today=iso(new Date());
+ if(today!==lastPlanDate){
+  followToday=true;transitOpen=false;
+  render();scrollTo(0,0);
+ }
 }
+let lastPlanDate='';
+addEventListener('pageshow',refreshPlanDate);
+addEventListener('focus',refreshPlanDate);
+document.addEventListener('visibilitychange',refreshPlanDate);
+setInterval(refreshPlanDate,15000);
 function plan(){
-const todayIndex=localTripIndex(s.start,s.days.length,iso(new Date()));
+lastPlanDate=iso(new Date());
+const todayIndex=s.days.findIndex((_,i)=>dateAt(i)===lastPlanDate);
 if(followToday&&todayIndex>=0)day=todayIndex;
 let a=s.days[day],times=calc(a);
-const top='<div class="bar card pad"><div class="row grow">'+I('calendar',23)+'<b>'+s.start.replaceAll('-','/')+' 出發 · '+s.days.length+' 天</b></div>'+btn('dates','設定','edit','secondary')+'</div><div class="tripStrip">'+btn('transit','交通','train','pill travelSwitch'+(transitOpen?' active':''))+'<div class="scroller">'+s.days.map((_,i)=>btn('day','Day '+(i+1)+'<span>'+dateAt(i).slice(5).replace('-','/')+' 週'+'日一二三四五六'[new Date(dateAt(i)+'T12:00:00').getDay()]+'</span>','','pill day '+(!transitOpen&&day===i?'active':''),i)).join('')+btn('more','加一天','plus','pill add')+'</div></div>';
+const top='<div class="bar card pad"><div class="row grow">'+I('calendar',23)+'<b>'+s.start.replaceAll('-','/')+' 出發 · '+s.days.length+' 天</b></div>'+btn('dates','設定','edit','secondary')+'</div><div class="tripStrip">'+btn('transit','交通','train','pill travelSwitch'+(transitOpen?' active':''))+'<div class="scroller">'+s.days.map((_,i)=>btn('day',(i===todayIndex?'今天 · ':'')+'Day '+(i+1)+'<span>'+dateAt(i).slice(5).replace('-','/')+' 週'+'日一二三四五六'[new Date(dateAt(i)+'T12:00:00').getDay()]+'</span>','','pill day '+(!transitOpen&&day===i?'active':''),i)).join('')+btn('more','加一天','plus','pill add')+'</div></div>';
 if(transitOpen)return top+ticketsPanel();
 return top+'<div class="bar toolbar"><h2>Day '+(day+1)+' 行程'+(todayIndex===day?' · 今天':'')+'</h2>'+btn('stop','新增景點','plus','primary')+'</div>'+
 (a.length>1?'<p class="sortTip">長按景點卡片，拖曳調整順序</p>':'')+
